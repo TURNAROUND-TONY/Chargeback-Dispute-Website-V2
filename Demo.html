@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Live Demo — Chargeback Dispute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#0F1F3D;
+  --orange:#E8360D;
+  --green:#00C48C;
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --border:#E2E8F0;
+  --text:#1A2B4A;
+  --muted:#6B7A99;
+  --amber:#F59E0B;
+  --red:#EF4444;
+  --gold:#C7A56A;
+  --shadow-sm:0 1px 2px rgba(15,31,61,.06), 0 1px 3px rgba(15,31,61,.10);
+  --shadow-md:0 4px 6px rgba(15,31,61,.05), 0 10px 24px rgba(15,31,61,.08);
+  --shadow-lg:0 12px 24px rgba(15,31,61,.10), 0 24px 48px rgba(15,31,61,.12);
+  --display:'Sora',sans-serif;
+  --body:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;font-size:16px}
+h1,h2,h3,h4{font-family:var(--display);color:var(--navy);line-height:1.14;letter-spacing:-.02em;font-weight:700}
+a{text-decoration:none;color:inherit}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--display);font-weight:600;font-size:15px;padding:13px 22px;border-radius:11px;border:1.5px solid transparent;cursor:pointer;transition:transform .16s ease, box-shadow .16s ease, background .16s ease;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:0 6px 16px rgba(232,54,13,.28)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(232,54,13,.36)}
+.btn-ghost{background:transparent;color:var(--navy);border-color:var(--border)}
+.btn-ghost:hover{border-color:var(--navy);transform:translateY(-2px)}
+.btn-ghost-light{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.22)}
+.btn-ghost-light:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.btn[disabled]{opacity:.4;cursor:not-allowed;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--body);font-weight:600;font-size:12.5px;padding:5px 11px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.pill-won{background:rgba(0,196,140,.12);color:#03996e}.pill-won .dot{background:var(--green)}
+.pill-pending{background:rgba(245,158,11,.13);color:#b9770a}.pill-pending .dot{background:var(--amber)}
+.pill-new{background:rgba(232,54,13,.1);color:var(--orange)}.pill-new .dot{background:var(--orange)}
+
+/* ============ ENTRY ============ */
+.entry{min-height:100vh;display:flex;flex-direction:column;background:linear-gradient(158deg,#0A1730 0%, #0F1F3D 52%, #0B1A36 100%);position:relative;overflow:hidden}
+.entry::before{content:"";position:absolute;top:-30%;right:-5%;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle,rgba(0,196,140,.16),transparent 62%);pointer-events:none}
+.entry::after{content:"";position:absolute;bottom:-40%;left:-8%;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(232,54,13,.16),transparent 60%);pointer-events:none}
+.entry-top{display:flex;align-items:center;justify-content:space-between;padding:22px 36px;position:relative;z-index:2}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px;color:#fff}
+.logo svg{width:26px;height:26px}
+.back-link{display:inline-flex;align-items:center;gap:7px;color:rgba(255,255,255,.7);font-family:var(--display);font-weight:500;font-size:14px;padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.14);transition:.15s}
+.back-link:hover{color:#fff;background:rgba(255,255,255,.08)}
+.entry-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 24px 70px;position:relative;z-index:2}
+.entry-stats{display:flex;gap:34px;flex-wrap:wrap;justify-content:center;margin-bottom:34px}
+.entry-stat{display:flex;flex-direction:column;align-items:center}
+.entry-stat b{font-family:var(--display);font-weight:800;font-size:26px;color:#fff}
+.entry-stat span{font-size:12.5px;color:rgba(255,255,255,.6);letter-spacing:.02em}
+.entry-body .eyebrow{color:var(--gold)}
+.entry-body h1{color:#fff;font-size:clamp(34px,5vw,56px);font-weight:800;margin:14px 0 14px;max-width:760px}
+.entry-body .sub{color:rgba(255,255,255,.76);font-size:19px;max-width:560px;margin:0 auto 46px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;max-width:840px}
+.role-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:38px 34px;text-align:left;cursor:pointer;transition:transform .22s cubic-bezier(.2,.7,.2,1), border-color .22s, background .22s;position:relative;overflow:hidden}
+.role-card:hover{transform:translateY(-6px);background:rgba(255,255,255,.09);border-color:rgba(199,165,106,.55)}
+.role-ic{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.role-ic svg{width:30px;height:30px;color:#fff}
+.role-card.merchant .role-ic{background:rgba(232,54,13,.2);color:var(--orange)}
+.role-card.partner .role-ic{background:rgba(0,196,140,.18);color:#3ee7ad}
+.role-card h3{color:#fff;font-size:23px;margin-bottom:8px}
+.role-card p{color:rgba(255,255,255,.7);font-size:15px;line-height:1.6;margin-bottom:22px}
+.role-go{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:600;font-size:14.5px;color:var(--gold)}
+.role-go svg{width:18px;height:18px;transition:transform .2s}
+.role-card:hover .role-go svg{transform:translateX(5px)}
+.entry-or{margin:0;color:rgba(255,255,255,.4);font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.1em}
+@media (max-width:720px){ .role-grid{grid-template-columns:1fr} .entry-stats{gap:22px} }
+
+/* ============ DEMO SHELL ============ */
+.demo{min-height:100vh;display:none;flex-direction:column;background:var(--bg)}
+.demo.show{display:flex}
+.entry.hide{display:none}
+.demo-top{display:flex;align-items:center;gap:20px;justify-content:space-between;padding:14px 28px;background:var(--navy);position:sticky;top:0;z-index:30}
+.dt-left{display:flex;align-items:center;gap:18px;flex:none}
+.exit-link{display:inline-flex;align-items:center;gap:7px;color:rgba(255,255,255,.75);font-family:var(--display);font-weight:500;font-size:13.5px;padding:7px 13px;border-radius:9px;border:1px solid rgba(255,255,255,.16);transition:.15s;cursor:pointer}
+.exit-link:hover{color:#fff;background:rgba(255,255,255,.08)}
+.dt-logo{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:15px;color:#fff}
+.dt-logo svg{width:20px;height:20px}
+/* stepper */
+.stepper{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
+.step-item{display:flex;align-items:center;gap:9px;cursor:pointer;padding:6px 8px;border-radius:9px;transition:.15s}
+.step-item:hover{background:rgba(255,255,255,.06)}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:13px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.7);transition:.2s;flex:none}
+.step-label{font-family:var(--display);font-weight:600;font-size:13.5px;color:rgba(255,255,255,.6);transition:.2s;white-space:nowrap}
+.step-item.active .step-num{background:var(--orange);color:#fff}
+.step-item.active .step-label{color:#fff}
+.step-item.done .step-num{background:var(--green);color:#fff}
+.step-sep{width:26px;height:2px;background:rgba(255,255,255,.16);border-radius:2px;flex:none}
+.step-sep.done{background:var(--green)}
+.dt-right{display:flex;align-items:center;gap:12px;flex:none}
+.help-label{font-size:13px;color:rgba(255,255,255,.55);font-family:var(--display);font-weight:500}
+.demo-help .btn{padding:9px 16px;font-size:13.5px}
+
+/* body grid */
+.demo-body{flex:1;display:grid;grid-template-columns:380px 1fr;gap:0;max-width:1340px;width:100%;margin:0 auto}
+.side{padding:38px 34px;border-right:1px solid var(--border);background:var(--surface)}
+.side .eyebrow{font-size:11.5px;letter-spacing:.14em}
+.side h2{font-size:24px;margin:12px 0 26px;font-weight:800;text-wrap:pretty}
+.side-feats{display:flex;flex-direction:column;gap:10px}
+.feat{display:flex;gap:14px;align-items:flex-start;padding:15px 16px;border:1px solid var(--border);border-radius:13px;background:var(--bg);opacity:0;transform:translateY(10px);animation:featIn .5s forwards}
+.feat-ic{width:34px;height:34px;border-radius:9px;background:rgba(232,54,13,.1);color:var(--orange);display:flex;align-items:center;justify-content:center;flex:none}
+.feat-ic svg{width:18px;height:18px}
+.feat h4{font-size:14.5px;margin-bottom:2px}
+.feat p{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+.side.partner .feat-ic{background:rgba(0,196,140,.12);color:#03996e}
+@keyframes featIn{to{opacity:1;transform:none}}
+
+/* stage area */
+.stage-wrap{padding:36px 40px;display:flex;flex-direction:column}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px}
+.stage-head .eyebrow{color:var(--muted);font-size:11.5px}
+.stage-head h3{font-size:22px;margin-top:5px;color:var(--navy)}
+.stage-sub{color:var(--muted);font-size:14.5px;max-width:560px;margin-bottom:22px}
+.stage{flex:1;display:none}
+.stage.active{display:block;animation:stageIn .45s ease}
+@keyframes stageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* product mock chrome */
+.app{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.app-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#0E1B36;border-bottom:1px solid rgba(255,255,255,.06)}
+.app-bar .tl{display:flex;gap:6px}
+.app-bar .tl i{width:11px;height:11px;border-radius:50%;display:block}
+.app-bar .tl i:nth-child(1){background:#ff5f57}.app-bar .tl i:nth-child(2){background:#febc2e}.app-bar .tl i:nth-child(3){background:#28c840}
+.app-bar .addr{margin-left:10px;font-family:var(--display);font-size:12.5px;color:rgba(255,255,255,.7);font-weight:500;display:flex;align-items:center;gap:7px}
+.app-bar .addr svg{width:13px;height:13px;color:var(--green)}
+.app-body{padding:22px}
+
+/* inbox */
+.inbox-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.inbox-head h4{font-size:17px}
+.inbox-stat{display:flex;gap:18px}
+.istat b{font-family:var(--display);font-weight:700;font-size:16px;color:var(--navy)}
+.istat span{font-size:11.5px;color:var(--muted);display:block}
+.istat .green{color:#03996e}
+.disp-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;padding:15px 16px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;background:#fff;transition:.2s;cursor:pointer}
+.disp-row:hover{border-color:var(--orange);box-shadow:var(--shadow-sm)}
+.disp-row.fresh{border-color:var(--orange);background:rgba(232,54,13,.03);box-shadow:0 0 0 3px rgba(232,54,13,.08)}
+.disp-id{font-family:var(--display);font-weight:700;font-size:14.5px;color:var(--navy)}
+.disp-id small{display:block;font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.disp-amt{font-family:var(--display);font-weight:700;font-size:15px;color:var(--navy);text-align:right}
+.disp-amt small{display:block;font-family:var(--body);font-weight:500;font-size:11px;color:var(--muted)}
+.disp-new{animation:rowIn .6s cubic-bezier(.2,.7,.2,1)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-12px) scale(.98)}to{opacity:1;transform:none}}
+.countbar{margin-top:6px;display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--text);background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:10px;padding:11px 15px}
+.countbar svg{width:16px;height:16px;color:var(--amber)}
+.countbar b{font-family:var(--display);font-weight:700;color:#b9770a;font-variant-numeric:tabular-nums}
+
+/* evidence */
+.evi-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}
+.evi-list{display:flex;flex-direction:column;gap:9px}
+.evi{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--border);border-radius:11px;background:#fff;transition:.3s;opacity:.5}
+.evi.on{opacity:1;border-color:rgba(0,196,140,.4);background:rgba(0,196,140,.04)}
+.evi-ck{width:24px;height:24px;border-radius:50%;background:#eef1f6;color:#c2ccdb;display:flex;align-items:center;justify-content:center;flex:none;transition:.3s}
+.evi-ck svg{width:14px;height:14px}
+.evi.on .evi-ck{background:rgba(0,196,140,.16);color:#03996e}
+.evi-tx{font-size:14px;font-weight:500}
+.evi-tx small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.evi-side{background:var(--navy);border-radius:14px;padding:22px;color:#fff;display:flex;flex-direction:column}
+.evi-side h5{font-family:var(--display);font-size:14px;color:rgba(255,255,255,.7);font-weight:600;margin-bottom:14px}
+.evi-meter{font-family:var(--display);font-weight:800;font-size:42px;color:#fff;line-height:1}
+.evi-meter span{color:#3ee7ad}
+.evi-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);margin:16px 0 8px;overflow:hidden}
+.evi-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#00C48C,#3ee7ad);border-radius:999px;transition:width .5s ease}
+.evi-side p{font-size:12.5px;color:rgba(255,255,255,.6);margin-top:auto;padding-top:14px}
+
+/* rebuttal */
+.reb-head{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--navy);margin-bottom:14px}
+.reb-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(0,196,140,.5);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,196,140,.45)}70%{box-shadow:0 0 0 8px rgba(0,196,140,0)}100%{box-shadow:0 0 0 0 rgba(0,196,140,0)}}
+.reb-body{font-size:14.5px;line-height:1.75;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:13px;padding:20px 22px;min-height:150px}
+.reb-body .cursor{display:inline-block;width:2px;height:1.05em;background:var(--orange);margin-left:1px;vertical-align:text-bottom;animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+.reb-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;flex-wrap:wrap}
+.outcome{display:none;align-items:center;gap:14px;background:rgba(0,196,140,.08);border:1px solid rgba(0,196,140,.3);border-radius:13px;padding:16px 20px;margin-top:16px;animation:stageIn .5s ease}
+.outcome.show{display:flex}
+.outcome-ic{width:44px;height:44px;border-radius:12px;background:rgba(0,196,140,.16);color:#03996e;display:flex;align-items:center;justify-content:center;flex:none}
+.outcome-ic svg{width:24px;height:24px}
+.outcome b{font-family:var(--display);font-weight:700;font-size:16px;color:var(--navy);display:block}
+.outcome span{font-size:13px;color:var(--muted)}
+.mini-analytics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.ma{background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px 16px}
+.ma b{font-family:var(--display);font-weight:800;font-size:22px;color:var(--navy)}
+.ma .green{color:#03996e}
+.ma span{font-size:12px;color:var(--muted);display:block;margin-top:1px}
+
+/* footer nav */
+.stage-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:26px;padding-top:22px;border-top:1px solid var(--border)}
+.stage-count{font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--muted)}
+.stage-count b{color:var(--navy)}
+.nav-btns{display:flex;gap:12px}
+
+@media (max-width:980px){
+  .demo-body{grid-template-columns:1fr}
+  .side{border-right:none;border-bottom:1px solid var(--border)}
+  .stepper{display:none}
+}
+@media (max-width:620px){
+  .stage-wrap{padding:24px 18px}
+  .side{padding:26px 20px}
+  .evi-grid{grid-template-columns:1fr}
+  .mini-analytics{grid-template-columns:1fr 1fr}
+  .demo-top{padding:12px 16px;gap:10px}
+  .help-label{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ ENTRY ============ -->
+<div class="entry" id="entry">
+  <div class="entry-top">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#E8360D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Chargeback Dispute
+    </div>
+    <a class="back-link" href="index.html">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M11 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to site
+    </a>
+  </div>
+
+  <div class="entry-body">
+    <div class="entry-stats">
+      <div class="entry-stat"><b>2,400+</b><span>Shopify stores</span></div>
+      <div class="entry-stat"><b>82%</b><span>Avg win rate</span></div>
+      <div class="entry-stat"><b>$2.1M+</b><span>Revenue recovered</span></div>
+      <div class="entry-stat"><b>&lt;60s</b><span>To respond</span></div>
+    </div>
+    <div class="eyebrow">Live Demo</div>
+    <h1>Try Chargeback Dispute</h1>
+    <p class="sub">Experience the complete dispute-fighting journey — detect, collect, and respond — before you install the app.</p>
+
+    <div class="role-grid">
+      <div class="role-card merchant" onclick="startDemo('merchant')">
+        <div class="role-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M3 9l1.5-5h15L21 9M3 9v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9M3 9h18M9 13h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>I am a merchant</h3>
+        <p>Experience Chargeback Dispute as a store owner — watch a real chargeback get detected, evidenced, and won automatically.</p>
+        <span class="role-go">Experience as a merchant <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="role-card partner" onclick="startDemo('partner')">
+        <div class="role-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>I am a dev or partner</h3>
+        <p>Experience Chargeback Dispute as a partner — explore the API, webhooks, and technical control behind every step.</p>
+        <span class="role-go">Experience as a partner <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DEMO ============ -->
+<div class="demo" id="demo">
+  <div class="demo-top">
+    <div class="dt-left">
+      <span class="exit-link" onclick="exitDemo()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Exit demo
+      </span>
+      <span class="dt-logo">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#E8360D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Chargeback Dispute
+      </span>
+    </div>
+    <div class="stepper" id="stepper">
+      <div class="step-item" data-step="1" onclick="goStep(1)"><span class="step-num">1</span><span class="step-label">Dispute Inbox</span></div>
+      <span class="step-sep" data-sep="1"></span>
+      <div class="step-item" data-step="2" onclick="goStep(2)"><span class="step-num">2</span><span class="step-label">Evidence</span></div>
+      <span class="step-sep" data-sep="2"></span>
+      <div class="step-item" data-step="3" onclick="goStep(3)"><span class="step-num">3</span><span class="step-label">AI Rebuttal</span></div>
+    </div>
+    <div class="dt-right demo-help">
+      <span class="help-label" id="helpLabel">Need help?</span>
+      <a class="btn btn-primary" id="helpBtn" href="#" target="_blank" rel="noopener">Talk to an expert</a>
+    </div>
+  </div>
+
+  <div class="demo-body">
+    <!-- SIDE PANEL -->
+    <aside class="side" id="side">
+      <div class="eyebrow" id="sideEyebrow">Feature Highlights</div>
+      <h2 id="sideTitle">Detect every dispute instantly</h2>
+      <div class="side-feats" id="sideFeats"></div>
+    </aside>
+
+    <!-- STAGE -->
+    <section class="stage-wrap">
+      <div class="stage-head">
+        <div>
+          <div class="eyebrow" id="stageEyebrow">Step 01 · Detect</div>
+          <h3 id="stageTitle">A chargeback just landed</h3>
+        </div>
+      </div>
+      <p class="stage-sub" id="stageSub">Chargeback Dispute monitors every connected gateway and catches disputes the second they're filed — clock started, nothing missed.</p>
+
+      <!-- STAGE 1: INBOX -->
+      <div class="stage active" id="stage1">
+        <div class="app">
+          <div class="app-bar"><span class="tl"><i></i><i></i><i></i></span><span class="addr"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" stroke="currentColor" stroke-width="2"/></svg>app.chargebackdispute.com / disputes</span></div>
+          <div class="app-body">
+            <div class="inbox-head">
+              <h4>Dispute Inbox</h4>
+              <div class="inbox-stat">
+                <div class="istat"><b>3</b><span>Active</span></div>
+                <div class="istat"><b class="green">82%</b><span>Win rate</span></div>
+              </div>
+            </div>
+            <div id="inboxRows"></div>
+            <div class="countbar"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l2.5 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Response deadline for #SH-10431 — <b id="cd">29d 23:59:58</b> remaining</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 2: EVIDENCE -->
+      <div class="stage" id="stage2">
+        <div class="app">
+          <div class="app-bar"><span class="tl"><i></i><i></i><i></i></span><span class="addr"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" stroke="currentColor" stroke-width="2"/></svg>app.chargebackdispute.com / disputes / SH-10431 / evidence</span></div>
+          <div class="app-body">
+            <div class="evi-grid">
+              <div class="evi-list" id="eviList"></div>
+              <div class="evi-side">
+                <h5>Evidence strength</h5>
+                <div class="evi-meter"><span id="eviPct">0</span>%</div>
+                <div class="evi-bar"><i id="eviBar"></i></div>
+                <p id="eviNote">Assembling order, fulfillment & identity proof…</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 3: REBUTTAL -->
+      <div class="stage" id="stage3">
+        <div class="app">
+          <div class="app-bar"><span class="tl"><i></i><i></i><i></i></span><span class="addr"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" stroke="currentColor" stroke-width="2"/></svg>app.chargebackdispute.com / disputes / SH-10431 / respond</span></div>
+          <div class="app-body">
+            <div class="reb-head"><span class="reb-dot"></span><span id="rebHeadTx">Claude AI · drafting rebuttal for #SH-10431</span></div>
+            <div class="reb-body"><span id="rebText"></span><span class="cursor" id="rebCursor"></span></div>
+            <div class="outcome" id="outcome">
+              <div class="outcome-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div><b>Dispute won — $129.00 recovered</b><span>Submitted automatically · 41 seconds after detection</span></div>
+            </div>
+            <div class="mini-analytics">
+              <div class="ma"><b class="green">+$129</b><span>Recovered</span></div>
+              <div class="ma"><b>41s</b><span>Time to respond</span></div>
+              <div class="ma"><b class="green">82%</b><span>Win rate</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NAV -->
+      <div class="stage-nav">
+        <div class="stage-count">Step <b id="stepNow">1</b> / 3</div>
+        <div class="nav-btns">
+          <button class="btn btn-ghost" id="prevBtn" onclick="goStep(step-1)">Previous</button>
+          <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">Continue to evidence</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const CALENDLY='https://calendly.com/chargebackdispute-support/30min';
+const PARTNERS_MAIL='mailto:Partner@chargebackdispute.com';
+
+/* ---- content ---- */
+const STAGE_META={
+  1:{eyebrow:'Step 01 · Detect', title:'A chargeback just landed', sub:"Chargeback Dispute monitors every connected gateway and catches disputes the second they're filed — clock started, nothing missed."},
+  2:{eyebrow:'Step 02 · Collect', title:'Evidence assembled automatically', sub:'Order, fulfillment, identity and customer-history proof are pulled into one processor-ready evidence package — no manual work.'},
+  3:{eyebrow:'Step 03 · Respond', title:'AI writes & submits the rebuttal', sub:'Claude AI drafts a tailored, reason-code-specific rebuttal and submits it before the deadline — then tracks the outcome.'}
+};
+const NEXT_LABEL={1:'Continue to evidence',2:'Continue to rebuttal',3:'Restart demo'};
+
+const SIDE={
+  merchant:{
+    eyebrow:'Feature Highlights',
+    1:{title:'Detect every dispute instantly',feats:[
+      ['Never miss a deadline','A countdown starts the second a dispute is filed — we respond with time to spare.','clock'],
+      ['Every gateway, one inbox','Shopify Payments, Stripe, PayPal & Razorpay disputes in a single view.','inbox'],
+      ['Auto-categorized reason codes','Each chargeback is classified so the right rebuttal strategy is chosen.','tag'],
+      ['Real-time email + SMS alerts','Know the moment a dispute lands — or just let it run on autopilot.','bell']
+    ]},
+    2:{title:'The evidence that actually wins',feats:[
+      ['Assembled automatically','Order, fulfillment and shipping proof pulled together for you.','box'],
+      ['Identity & fraud signals','IP address, AVS and CVV match results attached as proof.','shield'],
+      ['Full customer history','Past orders and communications strengthen every case.','user'],
+      ['Processor-ready format','Formatted exactly how each gateway expects it — no rejections.','doc']
+    ]},
+    3:{title:'AI rebuttals that recover revenue',feats:[
+      ['Written by Claude AI','A persuasive rebuttal tailored to the exact reason code.','spark'],
+      ['Submitted before the deadline','Filed automatically — or held for your review if you prefer.','send'],
+      ['Win-rate analytics','Track recovered revenue, win rate and response times.','chart'],
+      ['Set it and forget it','The whole lifecycle runs without you lifting a finger.','bolt']
+    ]}
+  },
+  partner:{
+    eyebrow:'Technical Capabilities',
+    1:{title:'Full programmatic dispute access',feats:[
+      ['Webhooks for every event','Subscribe to dispute.created, evidence.ready, dispute.won and more.','bolt'],
+      ['Unified disputes API','One normalized schema across all connected gateways.','code'],
+      ['Reason-code normalization','Gateway-specific codes mapped to a single taxonomy.','tag'],
+      ['Sandbox & test events','Replay synthetic disputes against your test environment.','beaker']
+    ]},
+    2:{title:'Evidence objects, fully accessible',feats:[
+      ['Evidence via API','Read the assembled evidence object for any dispute.','box'],
+      ['Attach custom evidence','POST your own documents and fields to a case.','doc'],
+      ['Programmatic ingestion','Pull order, shipping and identity data through endpoints.','code'],
+      ['Idempotent writes','Safe retries with idempotency keys on every mutation.','shield']
+    ]},
+    3:{title:'Automate the response layer',feats:[
+      ['AI rebuttal endpoints','Generate and submit rebuttals programmatically.','spark'],
+      ['Auto-submit or hold','Choose per-merchant: full auto or review-then-submit.','send'],
+      ['Outcome webhooks','React to won/lost outcomes in your own systems.','bolt'],
+      ['Analytics API','Stream win rate and recovery metrics to your warehouse.','chart']
+    ]}
+  }
+};
+
+const ICONS={
+  clock:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 8v4l2.5 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  inbox:'<svg viewBox="0 0 24 24" fill="none"><path d="M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 2h6l1-2h5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  tag:'<svg viewBox="0 0 24 24" fill="none"><path d="M3 11V5a2 2 0 0 1 2-2h6l9 9-8 8-9-9z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6zM10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 5h12l4 4v10H4V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 13h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  doc:'<svg viewBox="0 0 24 24" fill="none"><path d="M6 2h8l4 4v16H6V2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h6M9 16h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  spark:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="none"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  bolt:'<svg viewBox="0 0 24 24" fill="none"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  code:'<svg viewBox="0 0 24 24" fill="none"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M14 5l-4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  beaker:'<svg viewBox="0 0 24 24" fill="none"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
+};
+
+const DISPUTES=[
+  {id:'#SH-10428',meta:'Visa · Product not received',amt:'$84.00',net:'Shopify Payments',st:'<span class="pill pill-pending"><span class="dot"></span>In review</span>'},
+  {id:'#SH-10430',meta:'Amex · Subscription dispute',amt:'$59.00',net:'Recurpay',st:'<span class="pill pill-pending"><span class="dot"></span>In review</span>'}
+];
+const FRESH={id:'#SH-10431',meta:'Mastercard · Fraudulent',amt:'$129.00',net:'Stripe',st:'<span class="pill pill-new"><span class="dot"></span>New — detected</span>'};
+
+const EVIDENCE=[
+  ['Order &amp; fulfillment record','#SH-10431 · placed Mar 2, fulfilled Mar 3'],
+  ['Shipping proof + tracking','UPS 1Z992 · delivered Mar 4, signature on file'],
+  ['IP, AVS &amp; CVV match','All matched at checkout · low fraud score'],
+  ['Customer order history','3 prior undisputed orders from this customer'],
+  ['Reason-code rebuttal template','Fraudulent (10.4) · template selected']
+];
+
+const REBUTTAL="The cardholder received order #SH-10431 on March 4, confirmed by UPS tracking 1Z992 with a delivery signature on file. AVS and CVV both matched at checkout and the device IP resolved to the billing city. This customer has 3 prior undisputed orders. We respectfully request this dispute be resolved in the merchant's favor.";
+
+/* ---- state ---- */
+let role='merchant', step=1, cdTimer=null, typeTimer=null, eviTimer=null;
+const $=id=>document.getElementById(id);
+
+function startDemo(r){
+  role=r; step=1;
+  localStorage.setItem('cbd_demo_role',r);
+  $('entry').classList.add('hide');
+  $('demo').classList.add('show');
+  renderInbox();
+  goStep(1);
+}
+function exitDemo(){
+  clearTimers();
+  $('demo').classList.remove('show');
+  $('entry').classList.remove('hide');
+  localStorage.removeItem('cbd_demo_step');
+}
+function clearTimers(){ clearInterval(cdTimer); clearTimeout(typeTimer); clearInterval(eviTimer); }
+
+function renderInbox(){
+  let html='';
+  html+=disputeRow(FRESH,true);
+  DISPUTES.forEach(d=>html+=disputeRow(d,false));
+  $('inboxRows').innerHTML=html;
+}
+function disputeRow(d,fresh){
+  return `<div class="disp-row ${fresh?'fresh disp-new':''}">
+    <div class="disp-id">${d.id}<small>${d.meta} · ${d.net}</small></div>
+    ${d.st}
+    <div class="disp-amt">${d.amt}<small>at risk</small></div>
+  </div>`;
+}
+
+function renderSide(){
+  const data=SIDE[role];
+  $('side').classList.toggle('partner',role==='partner');
+  $('sideEyebrow').textContent=data.eyebrow;
+  $('sideTitle').textContent=data[step].title;
+  $('sideFeats').innerHTML=data[step].feats.map((f,i)=>
+    `<div class="feat" style="animation-delay:${i*90}ms"><div class="feat-ic">${ICONS[f[2]]||ICONS.spark}</div><div><h4>${f[0]}</h4><p>${f[1]}</p></div></div>`
+  ).join('');
+  // help CTA differs by role
+  if(role==='partner'){
+    $('helpLabel').textContent='Build with us?';
+    $('helpBtn').textContent='Become a partner';
+    $('helpBtn').href=PARTNERS_MAIL;
+    $('helpBtn').removeAttribute('target');
+  }else{
+    $('helpLabel').textContent='Need help?';
+    $('helpBtn').textContent='Talk to an expert';
+    $('helpBtn').href=CALENDLY;
+    $('helpBtn').setAttribute('target','_blank');
+  }
+}
+
+function goStep(n){
+  if(n<1) n=1; if(n>3) n=3;
+  step=n;
+  localStorage.setItem('cbd_demo_step',n);
+  clearTimers();
+  // stepper
+  document.querySelectorAll('.step-item').forEach(el=>{
+    const s=+el.dataset.step;
+    el.classList.toggle('active',s===n);
+    el.classList.toggle('done',s<n);
+  });
+  document.querySelectorAll('.step-sep').forEach(el=>el.classList.toggle('done',+el.dataset.sep<n));
+  // stages
+  document.querySelectorAll('.stage').forEach(st=>st.classList.remove('active'));
+  $('stage'+n).classList.add('active');
+  // meta
+  const m=STAGE_META[n];
+  $('stageEyebrow').textContent=m.eyebrow;
+  $('stageTitle').textContent=m.title;
+  $('stageSub').textContent=m.sub;
+  $('stepNow').textContent=n;
+  $('prevBtn').disabled=(n===1);
+  $('nextBtn').textContent=NEXT_LABEL[n];
+  renderSide();
+  if(n===1) runStep1();
+  if(n===2) runStep2();
+  if(n===3) runStep3();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function nextStep(){ if(step<3) goStep(step+1); else { goStep(1); } }
+
+/* ---- step 1: countdown ---- */
+function runStep1(){
+  let t=29*86400 + 23*3600 + 59*60 + 58;
+  function tick(){
+    t--; if(t<0)t=0;
+    const d=Math.floor(t/86400), h=Math.floor(t%86400/3600), m=Math.floor(t%3600/60), s=t%60;
+    const p=x=>String(x).padStart(2,'0');
+    $('cd').textContent=`${d}d ${p(h)}:${p(m)}:${p(s)}`;
+  }
+  tick(); cdTimer=setInterval(tick,1000);
+}
+
+/* ---- step 2: evidence assembling ---- */
+function runStep2(){
+  $('eviList').innerHTML=EVIDENCE.map((e,i)=>
+    `<div class="evi" id="evi${i}"><span class="evi-ck"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="evi-tx">${e[0]}<small>${e[1]}</small></span></div>`
+  ).join('');
+  $('eviPct').textContent='0'; $('eviBar').style.width='0%';
+  $('eviNote').textContent='Assembling order, fulfillment & identity proof…';
+  let i=0;
+  eviTimer=setInterval(()=>{
+    if(i>=EVIDENCE.length){
+      clearInterval(eviTimer);
+      $('eviNote').textContent='Evidence package ready to submit.';
+      return;
+    }
+    $('evi'+i).classList.add('on');
+    const pct=Math.round((i+1)/EVIDENCE.length*100);
+    $('eviPct').textContent=pct; $('eviBar').style.width=pct+'%';
+    i++;
+  },620);
+}
+
+/* ---- step 3: typing rebuttal ---- */
+function runStep3(){
+  $('rebText').textContent='';
+  $('rebCursor').style.display='inline-block';
+  $('rebHeadTx').textContent='Claude AI · drafting rebuttal for #SH-10431';
+  $('outcome').classList.remove('show');
+  let i=0;
+  function type(){
+    if(i<=REBUTTAL.length){
+      $('rebText').textContent=REBUTTAL.slice(0,i);
+      i+=2;
+      typeTimer=setTimeout(type, 16);
+    }else{
+      $('rebCursor').style.display='none';
+      $('rebHeadTx').textContent='Claude AI · rebuttal submitted to Stripe';
+      $('outcome').classList.add('show');
+    }
+  }
+  type();
+}
+
+/* ---- restore on load ---- */
+(function(){
+  const r=localStorage.getItem('cbd_demo_role');
+  const s=+localStorage.getItem('cbd_demo_step');
+  if(r && s){ role=r; $('entry').classList.add('hide'); $('demo').classList.add('show'); renderInbox(); goStep(s); }
+})();
+</script>
+</body>
+</html>

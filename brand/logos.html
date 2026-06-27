@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chargeback Dispute — Logo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{--navy:#0F1F3D;--orange:#E8360D;--bg:#F4F6FA;--border:#E2E8F0;--muted:#6B7A99}
+  *{margin:0;box-sizing:border-box}
+  body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--navy);padding:48px}
+  h1{font-size:24px;font-weight:800;margin-bottom:6px}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:36px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:1000px}
+  .panel{border:1px solid var(--border);border-radius:16px;padding:40px;display:flex;align-items:center;justify-content:center;min-height:180px;position:relative}
+  .panel .tag{position:absolute;top:14px;left:16px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .light{background:#fff}
+  .dark{background:var(--navy)}
+  .lockup{display:flex;align-items:center;gap:14px}
+  .lockup svg{width:auto}
+  .word{font-weight:700;font-size:30px;letter-spacing:-.5px}
+  .word.navy{color:var(--navy)}
+  .word.white{color:#fff}
+  .icon-lg{width:96px;height:96px}
+  .span2{grid-column:1 / -1}
+</style>
+</head>
+<body>
+  <h1>Chargeback Dispute — Logo</h1>
+  <div class="sub">Shield mark + Sora 700 wordmark · navy #0F1F3D / shield #E8360D</div>
+  <div class="grid">
+    <div class="panel light" id="cap-lockup-navy">
+      <span class="tag">Lockup · light bg</span>
+      <div class="lockup">
+        <svg class="mark" viewBox="0 0 24 24" width="48" height="48" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#E8360D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="word navy">Chargeback Dispute</span>
+      </div>
+    </div>
+    <div class="panel dark" id="cap-lockup-white">
+      <span class="tag" style="color:rgba(255,255,255,.5)">Lockup · dark bg</span>
+      <div class="lockup">
+        <svg class="mark" viewBox="0 0 24 24" width="48" height="48" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#E8360D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="word white">Chargeback Dispute</span>
+      </div>
+    </div>
+    <div class="panel light" id="cap-icon-light">
+      <span class="tag">Icon</span>
+      <svg class="icon-lg" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#E8360D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="panel dark" id="cap-icon-dark">
+      <span class="tag" style="color:rgba(255,255,255,.5)">Icon · dark bg</span>
+      <svg class="icon-lg" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#E8360D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+</body>
+</html>

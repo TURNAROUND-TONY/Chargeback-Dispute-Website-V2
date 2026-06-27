@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chargeback Dispute — AI Chargeback Management for Shopify</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --navy:#0F1F3D;
+  --orange:#E8360D;
+  --green:#00C48C;
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --border:#E2E8F0;
+  --text:#1A2B4A;
+  --muted:#6B7A99;
+  --amber:#F59E0B;
+  --red:#EF4444;
+  --shadow-sm:0 1px 2px rgba(15,31,61,.06), 0 1px 3px rgba(15,31,61,.10);
+  --shadow-md:0 4px 6px rgba(15,31,61,.05), 0 10px 24px rgba(15,31,61,.08);
+  --shadow-lg:0 12px 24px rgba(15,31,61,.10), 0 24px 48px rgba(15,31,61,.12);
+  --radius:14px;
+  --maxw:1180px;
+  --display:'Sora',sans-serif;
+  --body:'DM Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  font-size:16px;
+}
+h1,h2,h3,h4{font-family:var(--display);color:var(--navy);line-height:1.12;letter-spacing:-0.02em;font-weight:700}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.section{padding:96px 0}
+.section-head{max-width:680px;margin:0 auto 56px;text-align:center}
+.section-head h2{font-size:clamp(30px,4vw,44px);margin:14px 0 16px;font-weight:800}
+.section-head p{color:var(--muted);font-size:18px}
+.lead{font-size:19px;color:var(--muted)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--display);font-weight:600;font-size:15px;padding:13px 22px;border-radius:11px;border:1.5px solid transparent;cursor:pointer;transition:transform .16s ease, box-shadow .16s ease, background .16s ease;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:0 6px 16px rgba(232,54,13,.28)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(232,54,13,.36)}
+.btn-ghost{background:transparent;color:var(--navy);border-color:var(--border)}
+.btn-ghost:hover{border-color:var(--navy);transform:translateY(-2px)}
+.btn-ghost-light{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.22)}
+.btn-ghost-light:hover{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.btn-lg{padding:16px 28px;font-size:16px}
+
+/* Status pills */
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--body);font-weight:600;font-size:13px;padding:5px 11px;border-radius:999px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.pill-won{background:rgba(0,196,140,.12);color:#03996e}
+.pill-won .dot{background:var(--green)}
+.pill-pending{background:rgba(245,158,11,.13);color:#b9770a}
+.pill-pending .dot{background:var(--amber)}
+.pill-lost{background:rgba(239,68,68,.12);color:#d23131}
+.pill-lost .dot{background:var(--red)}
+
+/* Navbar */
+header.nav{position:sticky;top:0;z-index:100;background:rgba(15,31,61,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.07)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:70px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:19px;color:#fff;letter-spacing:-.01em}
+.logo svg{width:26px;height:26px}
+.nav-links{display:flex;align-items:center;gap:6px}
+.nav-links a{font-family:var(--display);font-weight:500;font-size:14.5px;color:rgba(255,255,255,.78);padding:8px 14px;border-radius:8px;transition:color .15s,background .15s;cursor:pointer}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav-links a.active{color:#fff;background:rgba(255,255,255,.1)}
+.nav-right{display:flex;align-items:center;gap:14px}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
+.hamburger span{width:24px;height:2px;background:#fff;border-radius:2px;transition:.25s}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* Hero */
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-30%;right:-10%;width:720px;height:720px;border-radius:50%;background:radial-gradient(circle, rgba(0,196,140,.16), transparent 62%);pointer-events:none}
+.hero::after{content:"";position:absolute;bottom:-40%;left:-12%;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle, rgba(232,54,13,.14), transparent 60%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:88px 0 96px;position:relative;z-index:1}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;font-family:var(--display);color:rgba(255,255,255,.9);margin-bottom:22px}
+.hero-badge .dot{background:var(--green);box-shadow:0 0 0 4px rgba(0,196,140,.2)}
+.hero h1{color:#fff;font-size:clamp(34px,4.6vw,56px);font-weight:800;line-height:1.06}
+.hero h1 .accent{color:var(--green)}
+.hero p.sub{color:rgba(255,255,255,.72);font-size:18.5px;margin:22px 0 32px;max-width:560px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.hero-meta .m{display:flex;flex-direction:column}
+.hero-meta .m b{font-family:var(--display);font-size:22px;color:#fff;font-weight:700}
+.hero-meta .m span{font-size:13px;color:rgba(255,255,255,.6)}
+
+/* Dashboard mockup */
+.mock{background:var(--surface);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden;border:1px solid rgba(255,255,255,.5)}
+.mock-top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.mock-top .mt-title{font-family:var(--display);font-weight:700;color:var(--navy);font-size:15px;display:flex;align-items:center;gap:8px}
+.mock-top .mt-title svg{width:17px;height:17px}
+.mock-filter{font-size:12px;font-weight:600;color:var(--muted);background:var(--bg);padding:5px 11px;border-radius:8px;border:1px solid var(--border)}
+.mock-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+.mock-stat{background:#fff;padding:16px}
+.mock-stat .label{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.mock-stat .val{font-family:var(--display);font-weight:700;font-size:24px;color:var(--navy);margin-top:5px}
+.mock-stat .val.green{color:#03996e}
+.mock-stat .trend{font-size:11px;font-weight:600;margin-top:3px}
+.mock-stat .trend.up{color:var(--green)}
+.mock-table{padding:8px 0 6px}
+.mock-row{display:grid;grid-template-columns:1.1fr 1fr auto;align-items:center;gap:12px;padding:11px 20px;border-bottom:1px solid var(--border)}
+.mock-row:last-child{border-bottom:none}
+.mock-row .ord{font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--navy)}
+.mock-row .ord small{display:block;font-family:var(--body);font-weight:400;color:var(--muted);font-size:11.5px;margin-top:1px}
+.mock-row .amt{font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--text)}
+.mock-foot{padding:13px 20px;display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
+.mock-foot .mf-l{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.mock-foot .mf-bar{width:130px;height:7px;border-radius:999px;background:#dde4ee;overflow:hidden}
+.mock-foot .mf-bar i{display:block;height:100%;width:82%;background:var(--green);border-radius:999px}
+
+/* Social proof */
+.proof{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.proof-inner{padding:30px 0;display:flex;align-items:center;justify-content:center;gap:14px 48px;flex-wrap:wrap}
+.proof-inner .pl-label{font-size:13px;color:var(--muted);font-weight:600;width:100%;text-align:center;margin-bottom:4px}
+.proof-logo{font-family:var(--display);font-weight:700;font-size:19px;color:#94a2bd;letter-spacing:-.01em;opacity:.9;transition:color .2s}
+.proof-logo:hover{color:var(--navy)}
+
+/* Cards generic */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);transition:transform .2s ease, box-shadow .2s ease}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.icon-box{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.icon-box svg{width:24px;height:24px}
+
+/* Problem */
+.problem{background:var(--bg)}
+.problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.problem-grid .card{padding:30px}
+.problem-grid h3{font-size:19px;margin-bottom:10px}
+.problem-grid p{color:var(--muted);font-size:15.5px}
+.problem-grid .icon-box{background:rgba(232,54,13,.1);color:var(--orange)}
+
+/* How it works */
+.how{background:var(--surface)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;position:relative}
+.step{padding:34px 28px;text-align:center;position:relative}
+.step .num{width:54px;height:54px;border-radius:14px;background:var(--navy);color:#fff;font-family:var(--display);font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.step h3{font-size:21px;margin-bottom:10px}
+.step p{color:var(--muted);font-size:15.5px;max-width:300px;margin:0 auto}
+.step .arrow{position:absolute;top:54px;right:-12px;color:var(--border);z-index:2}
+.step:last-child .arrow{display:none}
+
+/* Features grid */
+.features{background:var(--bg)}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feat-grid .card{padding:28px}
+.feat-grid h3{font-size:18px;margin-bottom:9px}
+.feat-grid p{color:var(--muted);font-size:15px}
+.feat-grid .icon-box{background:rgba(15,31,61,.06);color:var(--navy)}
+
+/* Pricing */
+.pricing{background:var(--surface)}
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:start}
+.price-card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:34px 30px;box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s;position:relative}
+.price-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.price-card.feat{border:2px solid var(--orange);box-shadow:var(--shadow-lg);transform:scale(1.03)}
+.price-card.feat:hover{transform:scale(1.03) translateY(-4px)}
+.price-tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--orange);color:#fff;font-family:var(--display);font-weight:600;font-size:12px;padding:5px 16px;border-radius:999px;letter-spacing:.03em}
+.price-card h3{font-size:20px}
+.price-card .price{font-family:var(--display);font-weight:800;font-size:42px;color:var(--navy);margin:14px 0 2px;letter-spacing:-.03em}
+.price-card .price span{font-size:16px;font-weight:500;color:var(--muted)}
+.price-card .pdesc{color:var(--muted);font-size:14.5px;min-height:44px;margin-bottom:20px}
+.price-card ul{list-style:none;margin:22px 0 26px;display:flex;flex-direction:column;gap:13px}
+.price-card li{display:flex;gap:11px;font-size:14.5px;color:var(--text);align-items:flex-start}
+.price-card li svg{width:18px;height:18px;color:var(--green);flex:none;margin-top:2px}
+.price-card .btn{width:100%;justify-content:center}
+
+/* CTA banner */
+.cta-banner{background:var(--navy);position:relative;overflow:hidden}
+.cta-banner::before{content:"";position:absolute;top:-50%;right:5%;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(0,196,140,.18),transparent 62%)}
+.cta-banner::after{content:"";position:absolute;bottom:-60%;left:8%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(232,54,13,.16),transparent 60%)}
+.cta-inner{text-align:center;padding:88px 0;position:relative;z-index:1}
+.cta-inner h2{color:#fff;font-size:clamp(28px,4vw,44px);font-weight:800;max-width:680px;margin:0 auto 16px}
+.cta-inner p{color:rgba(255,255,255,.72);font-size:18px;max-width:520px;margin:0 auto 30px}
+.cta-inner .hero-ctas{justify-content:center}
+
+/* Footer */
+footer{background:var(--navy);color:rgba(255,255,255,.7);padding:64px 0 30px;border-top:1px solid rgba(255,255,255,.08)}
+.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:36px;padding-bottom:44px;border-bottom:1px solid rgba(255,255,255,.1)}
+.foot-brand .logo{margin-bottom:14px}
+.foot-brand p{font-size:14.5px;max-width:300px;color:rgba(255,255,255,.6)}
+.foot-col h4{color:#fff;font-size:14px;font-family:var(--display);font-weight:600;margin-bottom:16px;letter-spacing:.02em}
+.foot-col a{display:block;font-size:14px;color:rgba(255,255,255,.62);padding:6px 0;cursor:pointer;transition:color .15s}
+.foot-col a:hover{color:#fff}
+.foot-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:26px;font-size:13.5px;color:rgba(255,255,255,.5);flex-wrap:wrap;gap:12px}
+.foot-bottom .fb-right{display:flex;gap:20px}
+
+/* Page system */
+.page{display:none}
+.page.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Inner page hero */
+.page-hero{background:var(--navy);color:#fff;padding:72px 0 80px;text-align:center;position:relative;overflow:hidden}
+.page-hero::before{content:"";position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:700px;height:500px;background:radial-gradient(circle,rgba(0,196,140,.12),transparent 65%)}
+.page-hero .inner{position:relative;z-index:1;max-width:720px;margin:0 auto}
+.page-hero h1{color:#fff;font-size:clamp(32px,4.4vw,50px);font-weight:800;margin:16px 0 18px}
+.page-hero p{color:rgba(255,255,255,.74);font-size:19px}
+
+/* Integrations */
+.intg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.intg-card{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+.intg-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.intg-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.intg-logo{width:52px;height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:800;font-size:20px;color:#fff}
+.badge{font-size:12px;font-weight:600;font-family:var(--body);padding:5px 12px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.badge-on{background:rgba(0,196,140,.12);color:#03996e}
+.badge-on .dot{background:var(--green)}
+.badge-soon{background:#eef1f6;color:var(--muted)}
+.badge-soon .dot{background:#b3bed1}
+.intg-card h3{font-size:19px;margin-bottom:7px}
+.intg-card p{color:var(--muted);font-size:14.5px;margin-bottom:16px;flex:1}
+.intg-method{font-size:13px;color:var(--text);border-top:1px solid var(--border);padding-top:14px;display:flex;align-items:center;gap:8px;font-weight:500}
+.intg-method svg{width:15px;height:15px;color:var(--muted)}
+
+/* split feature rows (features page) */
+.feature-rows{display:flex;flex-direction:column;gap:0}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;padding:64px 0;border-bottom:1px solid var(--border)}
+.frow:last-child{border-bottom:none}
+.frow.rev .fr-media{order:-1}
+.frow .icon-box{background:rgba(15,31,61,.06);color:var(--navy)}
+.frow h3{font-size:28px;margin:8px 0 14px;font-weight:800}
+.frow p{color:var(--muted);font-size:17px;margin-bottom:18px}
+.frow ul{list-style:none;display:flex;flex-direction:column;gap:11px}
+.frow li{display:flex;gap:10px;font-size:15.5px;color:var(--text)}
+.frow li svg{width:18px;height:18px;color:var(--green);flex:none;margin-top:3px}
+.fr-media{background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow-md);padding:26px;min-height:240px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+
+/* faq / detail strips */
+.detail-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:8px}
+.detail-strip .card{padding:26px}
+.detail-strip h4{font-size:16px;margin-bottom:8px;font-family:var(--display)}
+.detail-strip p{color:var(--muted);font-size:14.5px}
+
+/* mobile menu */
+.mobile-menu{display:none;position:fixed;top:70px;left:0;right:0;background:var(--navy);border-bottom:1px solid rgba(255,255,255,.1);padding:14px 24px 22px;z-index:99;flex-direction:column;gap:4px}
+.mobile-menu.open{display:flex}
+.mobile-menu a{color:rgba(255,255,255,.82);font-family:var(--display);font-weight:500;padding:12px 8px;border-radius:8px;cursor:pointer}
+.mobile-menu a:hover,.mobile-menu a.active{background:rgba(255,255,255,.08);color:#fff}
+.mobile-menu .btn{margin-top:10px;justify-content:center}
+
+@media (max-width:920px){
+  .hero-grid{grid-template-columns:1fr;gap:44px;padding:60px 0 72px}
+  .hero-mock-wrap{max-width:520px}
+  .problem-grid,.feat-grid,.price-grid,.intg-grid,.detail-strip{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}
+  .step .arrow{display:none}
+  .price-card.feat{transform:none}
+  .price-card.feat:hover{transform:translateY(-4px)}
+  .frow{grid-template-columns:1fr;gap:30px;padding:48px 0}
+  .frow.rev .fr-media{order:0}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .nav-links{display:none}
+  .nav-right .btn{display:none}
+  .hamburger{display:flex}
+  .section{padding:64px 0}
+  .problem-grid,.feat-grid,.price-grid,.intg-grid,.detail-strip,.foot-grid{grid-template-columns:1fr}
+  .hero-meta{gap:18px}
+  .foot-bottom{flex-direction:column;align-items:flex-start}
+}
+
+/* ============================================================
+   LUXURY THEME — glass, gold hairlines, depth & 3D
+   ============================================================ */
+:root{
+  --gold:#C7A56A;
+  --gold-2:#E7D2A2;
+  --navy-2:#0A1730;
+}
+body{
+  background:
+    radial-gradient(1100px 560px at 10% -8%, rgba(199,165,106,.10), transparent 58%),
+    radial-gradient(900px 700px at 102% -4%, rgba(0,196,140,.07), transparent 55%),
+    linear-gradient(180deg,#ECEFF5 0%, #F4F6FA 26%, #F4F6FA 100%);
+}
+
+/* Eyebrow → gold with hairline */
+.eyebrow{color:var(--gold);display:inline-flex;align-items:center;gap:11px;justify-content:center}
+.eyebrow::before{content:"";width:28px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.eyebrow::after{content:"";width:28px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.section-head .eyebrow{margin-bottom:2px}
+
+/* Glass cards with gold ring on hover */
+.card,.price-card,.intg-card,.fr-media{
+  background:linear-gradient(180deg, rgba(255,255,255,.94), rgba(255,255,255,.80));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.9) inset,
+    0 22px 44px -22px rgba(15,31,61,.32),
+    0 8px 18px -10px rgba(15,31,61,.16);
+  transition:transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s ease;
+}
+.card,.intg-card,.fr-media,.price-card{position:relative;will-change:transform}
+.card::after,.price-card::after,.intg-card::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:linear-gradient(160deg, rgba(199,165,106,.65), rgba(255,255,255,0) 42%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:0;transition:opacity .28s}
+.card:hover::after,.price-card:hover::after,.intg-card:hover::after{opacity:1}
+.card:hover,.intg-card:hover{box-shadow:0 34px 64px -24px rgba(15,31,61,.40), 0 14px 26px -12px rgba(15,31,61,.22)}
+
+/* Icon boxes — embossed */
+.icon-box{box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 8px 18px -10px rgba(15,31,61,.25)}
+
+/* Glossy buttons */
+.btn-primary{
+  background:linear-gradient(180deg,#F4592F 0%, #E8360D 55%, #C72C09 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset, 0 12px 24px -8px rgba(232,54,13,.55);
+}
+.btn-primary:hover{box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 18px 34px -10px rgba(232,54,13,.62)}
+.btn-ghost{background:linear-gradient(180deg,#fff,#f5f7fb);box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 8px 18px -12px rgba(15,31,61,.22)}
+
+/* Navy surfaces — richer gradient + gold hairline */
+header.nav{background:linear-gradient(180deg,rgba(10,23,48,.97),rgba(10,23,48,.86));border-bottom:1px solid rgba(199,165,106,.20)}
+.hero{background:linear-gradient(158deg,#0A1730 0%, #0F1F3D 48%, #0B1A36 100%);border-bottom:1px solid rgba(199,165,106,.18)}
+.page-hero{background:linear-gradient(158deg,#0A1730,#0F1F3D);border-bottom:1px solid rgba(199,165,106,.18)}
+.cta-banner{background:linear-gradient(158deg,#0A1730,#0F1F3D);border-top:1px solid rgba(199,165,106,.22);border-bottom:1px solid rgba(199,165,106,.22)}
+footer{background:linear-gradient(180deg,#0B1A36,#0A1428);border-top:1px solid rgba(199,165,106,.18)}
+
+/* Hero accent → gradient text */
+.hero h1 .accent{background:linear-gradient(115deg,#00C48C,#6BEAC6);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-badge{box-shadow:0 1px 0 rgba(255,255,255,.12) inset, 0 10px 24px -12px rgba(0,0,0,.5)}
+.hero-meta .m b{background:linear-gradient(180deg,#fff,#dfe6f2);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* Step numbers — embossed with gold ring */
+.step .num{background:linear-gradient(160deg,#16294c,#0A1730);box-shadow:0 14px 28px -10px rgba(10,23,48,.6), 0 0 0 1px rgba(199,165,106,.38), 0 1px 0 rgba(255,255,255,.12) inset}
+
+/* Pricing highlight — luxe glow */
+.price-card.feat{box-shadow:0 40px 72px -28px rgba(232,54,13,.34), 0 22px 44px -22px rgba(15,31,61,.26)}
+.price-tag{background:linear-gradient(180deg,#F4592F,#E8360D);box-shadow:0 8px 18px -8px rgba(232,54,13,.6)}
+
+/* ============ 3D — perspective tilt stage ============ */
+.hero-mock-wrap{position:relative;perspective:1500px}
+.hero-mock-wrap .tilt-stage{
+  transform:rotateY(-9deg) rotateX(4deg);
+  transform-style:preserve-3d;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1);
+  will-change:transform;
+}
+.mock{
+  border:1px solid rgba(255,255,255,.65);border-radius:20px;
+  box-shadow:0 50px 90px -34px rgba(0,0,0,.62), 0 22px 46px -22px rgba(0,0,0,.42), 0 0 0 1px rgba(199,165,106,.12);
+  transform:translateZ(0);
+}
+
+/* Floating glass chips at depth */
+.float-chip{
+  position:absolute;z-index:4;pointer-events:none;display:flex;align-items:center;gap:10px;
+  padding:11px 14px;border-radius:15px;
+  background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.86));
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 26px 50px -18px rgba(0,0,0,.5), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+.float-chip .fc-ic{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.float-chip .fc-ic svg{width:17px;height:17px}
+.float-chip b{font-family:var(--display);font-weight:700;font-size:14px;color:var(--navy);display:block;line-height:1.1}
+.float-chip small{font-size:11.5px;color:var(--muted);font-weight:500}
+.chip-win{top:-30px;left:-30px;animation:bob1 6.5s ease-in-out infinite}
+.chip-rate{bottom:64px;right:-40px;animation:bob2 7.5s ease-in-out infinite}
+.chip-shield{bottom:-26px;left:40px;animation:bob3 6.8s ease-in-out infinite}
+@keyframes bob1{0%,100%{transform:translateZ(75px) translateY(0)}50%{transform:translateZ(75px) translateY(-10px)}}
+@keyframes bob2{0%,100%{transform:translateZ(55px) translateY(0)}50%{transform:translateZ(55px) translateY(-8px)}}
+@keyframes bob3{0%,100%{transform:translateZ(90px) translateY(0)}50%{transform:translateZ(90px) translateY(-9px)}}
+@media (prefers-reduced-motion:reduce){.float-chip{animation:none}.hero-mock-wrap .tilt-stage{transition:none}}
+@media (max-width:680px){.float-chip{display:none}.hero-mock-wrap .tilt-stage{transform:none}}
+
+/* ============ Scroll reveal ============ */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .65s cubic-bezier(.2,.7,.2,1), transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ Animated flow pipeline (How It Works) ============ */
+.flow{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;max-width:940px;margin:0 auto;padding:24px 0 8px}
+.flow-track{position:absolute;top:55px;left:16%;right:16%;height:3px;border-radius:99px;background:linear-gradient(90deg,rgba(199,165,106,.10),rgba(199,165,106,.45),rgba(199,165,106,.10));z-index:0}
+.flow-packet{position:absolute;top:55px;left:16%;width:14px;height:14px;margin:-6px 0 0 -7px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 6px rgba(232,54,13,.16), 0 0 20px rgba(232,54,13,.7);z-index:2;animation:packet 4.2s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes packet{0%,6%{left:16%}47%,53%{left:50%}94%,100%{left:84%}}
+.flow-node{position:relative;z-index:1;text-align:center}
+.flow-node .fn-ic{width:64px;height:64px;border-radius:19px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#16294c,#0A1730);color:#fff;box-shadow:0 16px 30px -12px rgba(10,23,48,.6), 0 0 0 1px rgba(199,165,106,.32), 0 1px 0 rgba(255,255,255,.1) inset;position:relative}
+.flow-node .fn-ic svg{width:27px;height:27px}
+.flow-node .fn-ic::after{content:"";position:absolute;inset:-7px;border-radius:24px;border:2px solid var(--orange);opacity:0}
+.flow-node .fn-step{font-family:var(--display);font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;margin-bottom:8px}
+.flow-node h4{font-size:19px;margin-bottom:8px}
+.flow-node p{font-size:14px;color:var(--muted);max-width:250px;margin:0 auto;text-wrap:pretty}
+.flow-node .fn-ic,.flow-node .fn-ic::after{animation:none}
+.flow-node.n1 .fn-ic{animation:nodelift 4.2s ease-in-out infinite;animation-delay:0s}
+.flow-node.n2 .fn-ic{animation:nodelift 4.2s ease-in-out infinite;animation-delay:1.95s}
+.flow-node.n3 .fn-ic{animation:nodelift 4.2s ease-in-out infinite;animation-delay:3.7s}
+.flow-node.n1 .fn-ic::after{animation:nodering 4.2s ease-out infinite;animation-delay:0s}
+.flow-node.n2 .fn-ic::after{animation:nodering 4.2s ease-out infinite;animation-delay:1.95s}
+.flow-node.n3 .fn-ic::after{animation:nodering 4.2s ease-out infinite;animation-delay:3.7s}
+@keyframes nodelift{0%{transform:translateY(0)}6%{transform:translateY(-7px)}22%{transform:translateY(0)}100%{transform:translateY(0)}}
+@keyframes nodering{0%{opacity:0;transform:scale(.82)}6%{opacity:1;transform:scale(1)}26%{opacity:0;transform:scale(1.22)}100%{opacity:0}}
+
+/* ============ Detect — radar + live countdown ============ */
+.detect-media{align-items:stretch}
+.radar{position:relative;width:100px;height:100px;margin:6px auto 22px}
+.radar span{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(232,54,13,.5);animation:radar 2.6s ease-out infinite}
+.radar span:nth-child(2){animation-delay:.86s}
+.radar span:nth-child(3){animation-delay:1.72s}
+@keyframes radar{0%{transform:scale(.32);opacity:.85}100%{transform:scale(1);opacity:0}}
+.radar-core{position:absolute;inset:30px;border-radius:50%;background:linear-gradient(160deg,#16294c,#0A1730);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 10px 22px -6px rgba(10,23,48,.6), 0 0 0 1px rgba(199,165,106,.3)}
+.radar-core svg{width:22px;height:22px}
+.countdown-box{font-size:13.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:14px;margin-top:4px}
+.countdown-box b{color:var(--orange);font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+/* ============ Collect — self-checking evidence ============ */
+.evi-list{display:flex;flex-direction:column;gap:6px}
+.evi{display:flex;align-items:center;gap:13px;padding:9px 0;font-size:14.5px;color:var(--muted);opacity:.42;transform:translateX(-7px);transition:opacity .45s,transform .45s,color .45s}
+.evi.checked{opacity:1;transform:none;color:var(--text)}
+.evi-ck{width:25px;height:25px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex:none;background:#fff;transition:.4s}
+.evi-ck svg{width:13px;height:13px;color:#fff;opacity:0;transform:scale(.4);transition:.32s cubic-bezier(.2,1.4,.4,1)}
+.evi.checked .evi-ck{background:var(--green);border-color:var(--green);box-shadow:0 7px 16px -5px rgba(0,196,140,.55)}
+.evi.checked .evi-ck svg{opacity:1;transform:none}
+.evi-foot{margin-top:14px;border-top:1px solid var(--border);padding-top:14px;font-size:13.5px;color:var(--muted)}
+.evi-foot b{color:#03996e;font-family:var(--display);font-weight:700}
+
+/* ============ Respond — typing rebuttal ============ */
+.ai-head{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:600;font-size:13px;color:var(--navy);margin-bottom:12px}
+.ai-dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(0,196,140,.18);animation:aiblink 1.4s ease-in-out infinite}
+@keyframes aiblink{0%,100%{opacity:1}50%{opacity:.35}}
+.ai-body{font-size:13.5px;color:var(--text);line-height:1.7;min-height:108px}
+.ai-body.typing::after{content:"";display:inline-block;width:2px;height:1.05em;background:var(--orange);margin-left:2px;vertical-align:-3px;animation:caret .7s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.ai-foot{margin-top:14px}
+
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none}
+  .flow-packet,.flow-node .fn-ic,.flow-node .fn-ic::after,.radar span,.ai-dot,.ai-body.typing::after{animation:none}
+  .flow-node .fn-ic::after{opacity:0}
+  .evi{opacity:1;transform:none;color:var(--text)}
+  .evi-ck{background:var(--green);border-color:var(--green)}.evi-ck svg{opacity:1;transform:none}
+}
+@media (max-width:680px){
+  .flow{grid-template-columns:1fr;gap:34px}
+  .flow-track,.flow-packet{display:none}
+}
+
+/* ============================================================
+   MOTION+ — site-wide animation & 3D layer
+   ============================================================ */
+
+/* scroll progress bar */
+#scrollbar{position:fixed;top:0;left:0;height:3px;width:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--orange),var(--gold-2),var(--green));z-index:200;will-change:transform}
+
+/* page entrance — transform-only so content is always visible even if animation can't run */
+#app.swap>section:first-child{animation:secIn .65s cubic-bezier(.2,.7,.2,1)}
+@keyframes secIn{from{transform:perspective(1400px) rotateX(7deg) translateY(30px)}to{transform:none}}
+
+/* reveal variants */
+.reveal-l{opacity:0;transform:translateX(-44px);transition:opacity .75s cubic-bezier(.2,.7,.2,1), transform .75s cubic-bezier(.2,.7,.2,1)}
+.reveal-r{opacity:0;transform:perspective(1100px) translateX(44px) rotateY(-7deg);transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal-scale{opacity:0;transform:scale(.9);transition:opacity .7s ease, transform .7s cubic-bezier(.2,.9,.3,1)}
+.reveal-l.in,.reveal-r.in,.reveal-scale.in{opacity:1;transform:none}
+
+/* count numbers stay stable width */
+.count{font-variant-numeric:tabular-nums}
+
+/* ambient drifting glows */
+.hero::before{animation:glowA 15s ease-in-out infinite alternate}
+.hero::after{animation:glowB 18s ease-in-out infinite alternate}
+@keyframes glowA{to{transform:translate(46px,34px) scale(1.18)}}
+@keyframes glowB{to{transform:translate(-34px,-22px) scale(1.12)}}
+.cta-banner::before{animation:glowA 13s ease-in-out infinite alternate}
+.cta-banner::after{animation:glowB 17s ease-in-out infinite alternate}
+.page-hero::before{animation:glowA 16s ease-in-out infinite alternate}
+
+/* hero floating orbs (mouse parallax) */
+.hero-orbs{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(2px);will-change:transform;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.orb-a{width:120px;height:120px;top:20%;left:6%;background:radial-gradient(circle at 35% 30%, rgba(0,196,140,.55), rgba(0,196,140,0) 70%);animation:floatY 9s ease-in-out infinite}
+.orb-b{width:80px;height:80px;bottom:18%;left:42%;background:radial-gradient(circle at 35% 30%, rgba(232,54,13,.5), rgba(232,54,13,0) 70%);animation:floatY 7s ease-in-out infinite reverse}
+.orb-c{width:54px;height:54px;top:30%;left:52%;background:radial-gradient(circle at 35% 30%, rgba(199,165,106,.6), rgba(199,165,106,0) 70%);animation:floatY 11s ease-in-out infinite}
+.orb-ring{width:160px;height:160px;bottom:8%;left:2%;border-radius:50%;border:1.5px solid rgba(199,165,106,.22);background:none;filter:none;animation:spin 26s linear infinite}
+@keyframes floatY{0%,100%{translate:0 0}50%{translate:0 -22px}}
+@keyframes spin{to{rotate:360deg}}
+
+/* glossy sheen sweep on primary buttons */
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:sheen 4.5s ease-in-out infinite}
+@keyframes sheen{0%,55%{left:-60%}80%,100%{left:130%}}
+
+/* floating featured pricing card */
+.price-card.feat{animation:floatCard 5.5s ease-in-out infinite}
+@keyframes floatCard{0%,100%{transform:scale(1.03) translateY(0)}50%{transform:scale(1.03) translateY(-10px)}}
+
+/* icon boxes pop on card hover */
+.card .icon-box,.frow .icon-box{transition:transform .3s cubic-bezier(.2,1.5,.4,1)}
+.card:hover .icon-box{transform:translateZ(0) scale(1.08) rotate(-4deg)}
+
+/* flow node hover pop */
+.flow-node .fn-ic{transition:box-shadow .3s}
+.flow-node:hover .fn-ic{box-shadow:0 22px 40px -12px rgba(10,23,48,.7), 0 0 0 2px rgba(199,165,106,.6), 0 1px 0 rgba(255,255,255,.12) inset}
+
+/* proof marquee */
+.proof{padding:30px 0}
+.proof-label{text-align:center;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:18px}
+.marquee{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.marquee-track{display:flex;gap:60px;width:max-content;animation:marq 28s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+@media (prefers-reduced-motion:reduce){
+  #app.swap>section:first-child,.hero::before,.hero::after,.cta-banner::before,.cta-banner::after,.page-hero::before,
+  .orb,.orb-ring,.btn-primary::after,.price-card.feat,.marquee-track{animation:none}
+  .reveal-l,.reveal-r,.reveal-scale{opacity:1;transform:none}
+}
+@media (max-width:680px){
+  .hero-orbs{display:none}
+  .price-card.feat{animation:none}
+}
+
+/* ============================================================
+   FEATURES — animated bento grid
+   ============================================================ */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:198px;gap:20px}
+.bento-cell{position:relative;overflow:hidden;border-radius:18px;padding:24px;display:flex;flex-direction:column;
+  background:linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.82));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.85);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 22px 44px -22px rgba(15,31,61,.30), 0 8px 18px -10px rgba(15,31,61,.15);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s}
+.bento-cell::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg, rgba(199,165,106,.6), rgba(255,255,255,0) 42%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:0;transition:opacity .3s}
+.bento-cell:hover{transform:translateY(-6px);box-shadow:0 34px 64px -24px rgba(15,31,61,.42), 0 14px 26px -12px rgba(15,31,61,.22)}
+.bento-cell:hover::after{opacity:1}
+.bento-cell h3{font-size:19px;margin-bottom:6px}
+.bento-cell p{font-size:13.5px;color:var(--muted);text-wrap:pretty}
+.bento-cell p b{color:var(--text)}
+.bc-ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 8px 18px -10px rgba(15,31,61,.25)}
+.bc-ic svg{width:23px;height:23px}
+.bc-foot{margin-top:auto}
+.c-dispute{grid-column:span 2;grid-row:span 2}
+.c-pre{grid-column:3;grid-row:1}
+.c-fraud{grid-column:4;grid-row:1}
+.c-gateway{grid-column:3 / span 2;grid-row:2}
+.c-analytics{grid-column:1 / span 2;grid-row:3}
+.c-sms{grid-column:3 / span 2;grid-row:3}
+
+/* Dispute feed (big cell) */
+.c-dispute .bc-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px}
+.feed{position:relative;flex:1;display:flex;flex-direction:column;gap:9px;justify-content:center;border-top:1px solid var(--border);padding-top:16px}
+.feed-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fr-id{font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--navy)}
+.fr-id em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px}
+.feed-scan{position:absolute;left:-24px;right:-24px;height:46px;top:8px;background:linear-gradient(180deg,rgba(0,196,140,0),rgba(0,196,140,.14),rgba(0,196,140,0));animation:feedscan 4.5s ease-in-out infinite}
+@keyframes feedscan{0%{transform:translateY(0)}50%{transform:translateY(150px)}100%{transform:translateY(0)}}
+
+/* Pre-dispute alert bell */
+.c-pre{align-items:flex-start}
+.bell-wrap{position:relative;margin:10px 0 14px}
+.c-pre .bc-ic{animation:bell 3.4s ease-in-out infinite;transform-origin:50% 12%}
+@keyframes bell{0%,72%,100%{transform:rotate(0)}78%{transform:rotate(14deg)}84%{transform:rotate(-12deg)}90%{transform:rotate(8deg)}96%{transform:rotate(-4deg)}}
+.bell-ring{position:absolute;top:-30px;left:23px;width:46px;height:46px;border-radius:50%;border:2px solid rgba(245,158,11,.5);transform:translate(-50%,0);animation:bellring 3.4s ease-out infinite}
+@keyframes bellring{0%,72%{opacity:0;transform:translate(-50%,0) scale(.4)}80%{opacity:.8;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,0) scale(1.5)}}
+
+/* Fraud scan shield */
+.c-fraud{align-items:flex-start}
+.scan-shield{position:relative;width:64px;height:64px;color:var(--orange);margin:6px 0 16px}
+.scan-shield svg{width:64px;height:64px}
+.scan-line{position:absolute;left:6px;right:6px;height:2px;top:10px;background:linear-gradient(90deg,transparent,var(--orange),transparent);box-shadow:0 0 10px rgba(232,54,13,.8);animation:scanline 2.6s ease-in-out infinite}
+@keyframes scanline{0%,100%{top:10px;opacity:.3}50%{top:46px;opacity:1}}
+
+/* Multi-gateway orbit */
+.c-gateway{flex-direction:row;align-items:center;gap:22px}
+.orbit{position:relative;width:130px;height:130px;flex:none}
+.orbit-hub{position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#16294c,#0A1730);color:#E8360D;box-shadow:0 10px 22px -8px rgba(10,23,48,.6), 0 0 0 1px rgba(199,165,106,.3)}
+.orbit-hub svg{width:24px;height:24px}
+.orbit-ring{position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(15,31,61,.14)}
+.or1{animation:spin 9s linear infinite}
+.or2{inset:18px;animation:spin 7s linear infinite reverse}
+.or3{inset:36px;animation:spin 11s linear infinite}
+.gw{position:absolute;top:-13px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--border);box-shadow:0 6px 14px -6px rgba(15,31,61,.4);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:12px;color:var(--navy)}
+.or1 .gw{animation:spin 9s linear infinite reverse}
+.or2 .gw{animation:spin 7s linear infinite}
+.or3 .gw{animation:spin 11s linear infinite reverse}
+
+/* Analytics growing bars */
+.c-analytics{flex-direction:row;align-items:flex-end;gap:24px}
+.bars{display:flex;align-items:flex-end;gap:9px;height:120px;width:160px;flex:none}
+.bars i{flex:1;height:8px;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,var(--green),#00a878);box-shadow:0 6px 14px -6px rgba(0,196,140,.5);transition:height 1.1s cubic-bezier(.2,.7,.2,1)}
+.bars i:nth-child(odd){background:linear-gradient(180deg,#16294c,#0A1730);box-shadow:0 6px 14px -6px rgba(10,23,48,.4)}
+.bento-cell.in .bars i{height:var(--h)}
+
+/* SMS phone */
+.c-sms{flex-direction:row;align-items:center;gap:22px}
+.phone{position:relative;width:120px;height:150px;flex:none;border-radius:20px;background:linear-gradient(160deg,#16294c,#0A1730);box-shadow:0 18px 36px -14px rgba(10,23,48,.6), 0 0 0 1px rgba(199,165,106,.25);overflow:hidden;padding:18px 12px 0}
+.phone-notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:38px;height:5px;border-radius:99px;background:rgba(255,255,255,.25)}
+.sms-bubble{font-size:11px;font-weight:600;font-family:var(--body);color:var(--navy);background:#fff;border-radius:11px 11px 11px 3px;padding:7px 9px;margin-bottom:8px;box-shadow:0 8px 16px -8px rgba(0,0,0,.4);opacity:0;transform:translateY(10px)}
+.sms-bubble.b1{animation:sms 5s ease-in-out infinite}
+.sms-bubble.b2{animation:sms 5s ease-in-out infinite;animation-delay:1.1s}
+@keyframes sms{0%,8%{opacity:0;transform:translateY(12px)}16%,82%{opacity:1;transform:translateY(0)}92%,100%{opacity:0;transform:translateY(-6px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .feed-scan,.c-pre .bc-ic,.bell-ring,.scan-line,.orbit-ring,.or1 .gw,.or2 .gw,.or3 .gw,.sms-bubble{animation:none}
+  .sms-bubble{opacity:1;transform:none}
+  .bento-cell .bars i{height:var(--h)}
+}
+@media (max-width:920px){
+  .bento{grid-template-columns:repeat(2,1fr);grid-auto-rows:200px}
+  .c-dispute{grid-column:1 / span 2;grid-row:span 2}
+  .c-pre{grid-column:1;grid-row:3}
+  .c-fraud{grid-column:2;grid-row:3}
+  .c-gateway{grid-column:1 / span 2;grid-row:4}
+  .c-analytics{grid-column:1 / span 2;grid-row:5}
+  .c-sms{grid-column:1 / span 2;grid-row:6}
+}
+@media (max-width:680px){
+  .bento{grid-template-columns:1fr;grid-auto-rows:auto}
+  .bento-cell{grid-column:1 !important;grid-row:auto !important;min-height:180px}
+  .c-dispute{grid-row:auto !important}
+  .c-gateway,.c-analytics,.c-sms{flex-direction:column;align-items:flex-start}
+  .bars{width:100%}
+}
+/* ============================================================
+   PROBLEM cards — animated micro-illustrations
+   ============================================================ */
+.problem-grid .card.prob{padding:30px;overflow:hidden}
+.prob-viz{height:84px;display:flex;align-items:center;justify-content:flex-start;margin-bottom:20px;position:relative}
+
+/* 1. depleting deadline clock */
+.viz-clock .clock-ring{width:66px;height:66px;border-radius:50%;padding:5px;
+  background:conic-gradient(var(--orange) 0deg, var(--orange) var(--deg,20deg), #e7ecf3 var(--deg,20deg));
+  box-shadow:0 10px 22px -10px rgba(232,54,13,.4)}
+.prob.in .viz-clock .clock-ring{animation:deplete 4s linear infinite}
+@keyframes deplete{0%{--deg:350deg}100%{--deg:0deg}}
+@property --deg{syntax:'<angle>';inherits:false;initial-value:20deg}
+.clock-face{width:100%;height:100%;border-radius:50%;background:#fff;position:relative;box-shadow:inset 0 0 0 1px var(--border)}
+.clock-hand{position:absolute;left:50%;bottom:50%;width:2.5px;height:21px;background:var(--orange);border-radius:2px;transform-origin:bottom center;transform:translateX(-50%) rotate(0deg)}
+.prob.in .clock-hand{animation:sweep 4s linear infinite}
+@keyframes sweep{to{transform:translateX(-50%) rotate(360deg)}}
+.clock-pivot{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:var(--navy);transform:translate(-50%,-50%);z-index:2}
+
+/* 2. document with REJECTED stamp */
+.viz-doc{justify-content:center}
+.doc{position:relative;width:58px;height:72px;background:#fff;border:1px solid var(--border);border-radius:6px;box-shadow:0 10px 22px -12px rgba(15,31,61,.3);padding:13px 9px;display:flex;flex-direction:column;gap:7px}
+.doc-line{height:5px;border-radius:3px;background:#dde4ee}
+.doc-line.short{width:60%}
+.doc-stamp{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-16deg) scale(2.4);
+  font-family:var(--display);font-weight:800;font-size:11px;letter-spacing:.04em;color:var(--red);
+  border:2.5px solid var(--red);border-radius:5px;padding:2px 6px;opacity:0;white-space:nowrap}
+.prob.in .doc-stamp{animation:stamp 3.4s ease-in-out infinite}
+@keyframes stamp{0%,28%{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(2.4)}
+  36%{opacity:1;transform:translate(-50%,-50%) rotate(-16deg) scale(.96)}
+  42%{transform:translate(-50%,-50%) rotate(-16deg) scale(1.04)}
+  48%,86%{opacity:1;transform:translate(-50%,-50%) rotate(-16deg) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(-16deg) scale(1)}}
+
+/* 3. draining coins */
+.viz-coins{gap:12px;justify-content:center}
+.coin{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-weight:800;font-size:18px;color:#7a5a16;
+  background:radial-gradient(circle at 35% 30%,#f7e3a8,#E7D2A2 55%,#C7A56A);
+  box-shadow:0 8px 16px -8px rgba(199,165,106,.7), inset 0 0 0 2px rgba(255,255,255,.45)}
+.prob.in .coin{animation:drain 3.6s ease-in-out infinite}
+.prob.in .c1{animation-delay:0s}
+.prob.in .c2{animation-delay:.5s}
+.prob.in .c3{animation-delay:1s}
+@keyframes drain{0%,18%{transform:translateY(0) scale(1);opacity:1}
+  40%{transform:translateY(34px) scale(.7);opacity:0}
+  41%,72%{transform:translateY(-30px) scale(.7);opacity:0}
+  90%,100%{transform:translateY(0) scale(1);opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  .prob.in .clock-ring,.prob.in .clock-hand,.prob.in .doc-stamp,.prob.in .coin{animation:none}
+  .doc-stamp{opacity:1;transform:translate(-50%,-50%) rotate(-16deg) scale(1)}
+}
+/* ============================================================
+   HOME features grid — animated cards
+   ============================================================ */
+.feat-card{position:relative;overflow:hidden}
+/* floating, glowing icon (staggered) */
+.feat-card .icon-box{position:relative;z-index:1;animation:featFloat 5s ease-in-out infinite;animation-delay:calc(var(--i) * .4s)}
+@keyframes featFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.feat-card .icon-box::before{content:"";position:absolute;inset:-6px;border-radius:16px;background:radial-gradient(circle at 50% 40%, rgba(232,54,13,.22), transparent 70%);opacity:0;transition:opacity .35s;z-index:-1}
+.feat-card:hover .icon-box::before{opacity:1}
+.feat-card .icon-box svg{transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
+.feat-card:hover .icon-box svg{transform:scale(1.12) rotate(-5deg)}
+/* draw-in the icon stroke on reveal */
+.feat-card .icon-box svg path,.feat-card .icon-box svg rect,.feat-card .icon-box svg circle{
+  stroke-dasharray:90;stroke-dashoffset:90;transition:stroke-dashoffset 1s ease}
+.feat-card.in .icon-box svg path,.feat-card.in .icon-box svg rect,.feat-card.in .icon-box svg circle{stroke-dashoffset:0}
+.feat-card.in .icon-box svg path,.feat-card.in svg rect,.feat-card.in svg circle{transition-delay:calc(var(--i) * .08s + .2s)}
+/* rotating spotlight border on hover */
+.feat-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
+  background:conic-gradient(from var(--a,0deg), transparent 0deg, var(--orange) 40deg, var(--gold-2) 70deg, transparent 110deg, transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  opacity:0;transition:opacity .3s;pointer-events:none;z-index:2}
+.feat-card:hover::before{opacity:1;animation:spinBorder 2.4s linear infinite}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spinBorder{to{--a:360deg}}
+/* shimmer sweep when revealed */
+.feat-card .icon-box{overflow:visible}
+
+@media (prefers-reduced-motion:reduce){
+  .feat-card .icon-box{animation:none}
+  .feat-card.in .icon-box svg path,.feat-card.in .icon-box svg rect,.feat-card.in .icon-box svg circle{stroke-dashoffset:0;transition:none}
+  .feat-card:hover::before{animation:none}
+}
+/* ============================================================
+   LEGAL / Privacy Policy page
+   ============================================================ */
+.legal-hero{padding:64px 0 60px}
+.legal-section{background:var(--bg);padding:64px 0 88px}
+.legal-wrap{display:grid;grid-template-columns:230px 1fr;gap:54px;align-items:start;max-width:1040px}
+.legal-toc{position:sticky;top:94px;align-self:start}
+.legal-toc .toc-label{font-family:var(--display);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.legal-toc a{display:block;font-size:13.5px;color:var(--muted);padding:7px 0 7px 14px;border-left:2px solid var(--border);transition:color .15s,border-color .15s,padding .15s;cursor:pointer;text-wrap:pretty}
+.legal-toc a:hover{color:var(--navy);border-color:var(--orange);padding-left:18px}
+.legal-body{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:48px 52px;box-shadow:var(--shadow-md)}
+.legal-updated{font-size:13.5px;color:var(--muted);margin-bottom:8px;font-weight:600}
+.legal-body h2{font-size:23px;margin:38px 0 12px;scroll-margin-top:94px;position:relative;padding-left:16px}
+.legal-body h2:first-of-type{margin-top:4px}
+.legal-body h2::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;border-radius:99px;background:linear-gradient(180deg,var(--orange),var(--gold))}
+.legal-body h3{font-size:19px;margin-bottom:6px}
+.legal-body p{font-size:15.5px;color:var(--text);margin-bottom:14px;line-height:1.72;text-wrap:pretty}
+.legal-body p strong{color:var(--navy);font-weight:700}
+.legal-list{list-style:none;margin:0 0 18px;display:flex;flex-direction:column;gap:11px}
+.legal-list li{position:relative;padding-left:26px;font-size:15px;color:var(--text);line-height:1.65}
+.legal-list li::before{content:"";position:absolute;left:4px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(0,196,140,.14)}
+.legal-list li strong{color:var(--navy);font-weight:700}
+.legal-link{color:var(--orange);font-weight:600;border-bottom:1px solid rgba(232,54,13,.35)}
+.legal-link:hover{border-bottom-color:var(--orange)}
+.legal-cta{margin-top:40px;padding:28px 30px;border-radius:16px;background:linear-gradient(158deg,#0A1730,#0F1F3D);border:1px solid rgba(199,165,106,.22);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.legal-cta h3{color:#fff;font-size:19px;margin-bottom:4px}
+.legal-cta p{color:rgba(255,255,255,.72);font-size:14.5px;margin:0;max-width:360px}
+@media (max-width:860px){
+  .legal-wrap{grid-template-columns:1fr;gap:28px}
+  .legal-toc{position:static;display:flex;flex-wrap:wrap;gap:4px 6px}
+  .legal-toc .toc-label{width:100%}
+  .legal-toc a{border-left:none;border:1px solid var(--border);border-radius:999px;padding:6px 12px}
+  .legal-toc a:hover{padding:6px 12px;border-color:var(--orange)}
+  .legal-body{padding:32px 24px}
+}
+/* ============================================================
+   ABOUT page
+   ============================================================ */
+.about-intro{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:start}
+.about-story h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin:10px 0 18px}
+.about-story p{font-size:16.5px;color:var(--text);margin-bottom:16px;line-height:1.72;text-wrap:pretty}
+.about-story p strong{color:var(--navy);font-weight:700}
+.parent-card{background:linear-gradient(158deg,#0A1730,#0F1F3D);border:1px solid rgba(199,165,106,.24);border-radius:18px;padding:30px;box-shadow:var(--shadow-lg);position:sticky;top:94px}
+.pc-badge{font-family:var(--display);font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.pc-logo{font-family:var(--display);font-weight:800;font-size:26px;color:#fff;line-height:1.05;letter-spacing:-.02em;margin-bottom:16px}
+.pc-logo span{display:block;color:var(--green)}
+.parent-card p{color:rgba(255,255,255,.74);font-size:14.5px;line-height:1.65;margin-bottom:16px}
+.parent-card .legal-link{color:var(--gold-2);border-bottom-color:rgba(231,210,162,.4)}
+.parent-card .legal-link:hover{border-bottom-color:var(--gold-2)}
+
+/* stat band */
+.stat-band{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.stat-cell{background:#fff;padding:34px 24px;text-align:center}
+.stat-cell b{display:block;font-family:var(--display);font-weight:800;font-size:clamp(30px,3.6vw,42px);letter-spacing:-.02em;background:linear-gradient(180deg,var(--navy),#2c4a7a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.stat-cell span{font-size:13.5px;color:var(--muted);font-weight:600}
+
+/* footer parent badge */
+.foot-parent{display:inline-flex;flex-direction:column;margin-top:18px;padding:11px 16px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(199,165,106,.28);transition:background .2s,border-color .2s}
+.foot-parent:hover{background:rgba(255,255,255,.09);border-color:rgba(199,165,106,.5)}
+.foot-parent span{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.foot-parent b{font-family:var(--display);font-weight:700;font-size:15px;color:#fff;margin-top:2px}
+
+/* ============================================================
+   CAREERS page
+   ============================================================ */
+.roles{display:flex;flex-direction:column;gap:14px;max-width:880px;margin:0 auto}
+.role-row{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px 24px;box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s,border-color .2s}
+.role-row:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:rgba(199,165,106,.5)}
+.role-main{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.role-main h3{font-size:18px}
+.role-team{font-family:var(--display);font-size:12px;font-weight:600;color:var(--orange);background:rgba(232,54,13,.09);padding:3px 10px;border-radius:999px}
+.role-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.role-pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
+.role-pill svg{width:15px;height:15px}
+.role-pill.type{background:var(--bg);padding:5px 11px;border-radius:999px;border:1px solid var(--border);color:var(--text)}
+.role-apply{padding:9px 20px;font-size:14px}
+
+@media (max-width:860px){
+  .about-intro{grid-template-columns:1fr;gap:28px}
+  .parent-card{position:static}
+  .stat-band{grid-template-columns:1fr 1fr}
+}
+@media (max-width:600px){
+  .stat-band{grid-template-columns:1fr 1fr}
+  .role-row{flex-direction:column;align-items:flex-start;gap:14px}
+  .role-meta{width:100%;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="logo" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#E8360D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Chargeback Dispute
+    </a>
+    <nav class="nav-links">
+      <a data-nav="how">How It Works</a>
+      <a data-nav="features">Features</a>
+      <a data-nav="pricing">Pricing</a>
+      <a data-nav="integrations">Integrations</a>
+    </nav>
+    <div class="nav-right">
+      <button class="btn btn-primary" data-nav="pricing">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15.6 13.2L13 21l-2-7-7-2 14.5-5.5L15.6 13.2z" fill="#fff"/></svg>
+        Install on Shopify
+      </button>
+      <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a data-nav="how">How It Works</a>
+  <a data-nav="features">Features</a>
+  <a data-nav="pricing">Pricing</a>
+  <a data-nav="integrations">Integrations</a>
+  <button class="btn btn-primary" data-nav="pricing">Install on Shopify</button>
+</div>
+
+<div id="scrollbar"></div>
+
+<main id="app">
+<!-- pages injected below -->
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" data-nav="home">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#E8360D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Chargeback Dispute
+        </a>
+        <p>AI-powered chargeback management that fights disputes automatically — so you keep more of the revenue you earned.</p>
+        <a class="foot-parent" data-nav="about"><span>A product of</span><b>Turnaround Commerce</b></a>
+      </div>
+      <div class="foot-col">
+        <h4>Product</h4>
+        <a data-nav="how">How It Works</a>
+        <a data-nav="features">Features</a>
+        <a data-nav="pricing">Pricing</a>
+        <a data-nav="integrations">Integrations</a>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <a data-nav="about">About</a>
+        <a data-nav="careers">Careers</a>
+        <a data-nav="about">Turnaround Commerce</a>
+        <a href="mailto:hello@chargebackdispute.com">Contact</a>
+      </div>
+      <div class="foot-col">
+        <h4>Legal</h4>
+        <a data-nav="privacy">Privacy</a>
+        <a data-nav="terms">Terms</a>
+        <a>Security</a>
+        <a>DPA</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 Chargeback Dispute — a product of Turnaround Commerce. All rights reserved.</span>
+      <span class="fb-right"><a data-nav="privacy">Privacy</a><a data-nav="terms">Terms</a><a>Status</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ===================== Chargeback Dispute — routing + page templates ===================== */
+
+/* shared icon helpers */
+const ic = {
+  check:'<svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  arrow:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+/* ---------- reusable blocks ---------- */
+function heroMock(){
+  return `
+  <div class="hero-mock-wrap">
+   <div class="tilt-stage">
+    <span class="float-chip chip-win"><span class="fc-ic" style="background:rgba(0,196,140,.14);color:#03996e"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>+$129.00</b><small>Dispute won &amp; recovered</small></span></span>
+    <span class="float-chip chip-rate"><span class="fc-ic" style="background:rgba(15,31,61,.08);color:var(--navy)"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span><b>82% win rate</b><small>Last 30 days</small></span></span>
+    <span class="float-chip chip-shield"><span class="fc-ic" style="background:rgba(232,54,13,.12);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span><span><b>Auto-defended</b><small>No manual work</small></span></span>
+    <div class="mock">
+      <div class="mock-top">
+        <div class="mt-title">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="#0F1F3D"/><path d="M9 12l2 2 4-4.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Dispute Dashboard
+        </div>
+        <span class="mock-filter">Last 30 days ▾</span>
+      </div>
+      <div class="mock-stats">
+        <div class="mock-stat"><div class="label">Total Disputes</div><div class="val"><span class="count" data-to="248">0</span></div><div class="trend up">▲ 12 this week</div></div>
+        <div class="mock-stat"><div class="label">Win Rate</div><div class="val green"><span class="count" data-to="82" data-suffix="%">0</span></div><div class="trend up">▲ 6% vs last mo.</div></div>
+        <div class="mock-stat"><div class="label">Recovered</div><div class="val green"><span class="count" data-to="48200" data-sep="1" data-prefix="$">0</span></div><div class="trend up">▲ $7.3k</div></div>
+      </div>
+      <div class="mock-table">
+        <div class="mock-row">
+          <div class="ord">#SH-10428<small>Visa · Product not received</small></div>
+          <div class="amt">$129.00</div>
+          <span class="pill pill-won"><span class="dot"></span>Won</span>
+        </div>
+        <div class="mock-row">
+          <div class="ord">#SH-10431<small>Mastercard · Fraudulent</small></div>
+          <div class="amt">$84.50</div>
+          <span class="pill pill-pending"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="mock-row">
+          <div class="ord">#SH-10435<small>Amex · Duplicate charge</small></div>
+          <div class="amt">$249.00</div>
+          <span class="pill pill-lost"><span class="dot"></span>Lost</span>
+        </div>
+      </div>
+      <div class="mock-foot">
+        <span class="mf-l"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#00C48C" stroke-width="2"/><path d="M9 12l2 2 4-4" stroke="#00C48C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Auto-responded · 18 of 22 open</span>
+        <span class="mf-bar"><i></i></span>
+      </div>
+    </div>
+   </div>
+  </div>`;
+}
+
+function proofBar(){
+  const logos=['Stripe','PayPal','Razorpay','Shopify Payments','Verifi','Ethoca'];
+  const row=logos.map(l=>`<span class="proof-logo">${l}</span>`).join('');
+  return `
+  <section class="proof">
+    <div class="proof-label">Works with the processors you already use</div>
+    <div class="marquee"><div class="marquee-track">${row}${row}</div></div>
+  </section>`;
+}
+
+function ctaBanner(){
+  return `
+  <section class="cta-banner">
+    <div class="wrap cta-inner">
+      <h2>Every chargeback you ignore is revenue you gave away.</h2>
+      <p>Install Chargeback Dispute in minutes and let AI fight back on every dispute — automatically, before the deadline.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" data-nav="pricing">Install on Shopify</button>
+        <button class="btn btn-ghost-light btn-lg" data-nav="how">See how it works</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* feature data */
+const FEATURES = [
+  {t:'Dispute Management',c:'Every chargeback in one inbox — auto-categorized, deadline-tracked, and ready to fight with one click.',ic:'<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M8 14h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'},
+  {t:'Pre-Dispute Alerts',c:'Verifi & Ethoca alerts let you refund or resolve before a chargeback is ever filed — stopping it at the source.',ic:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6c0 4-2 6-2 6h16s-2-2-2-6a6 6 0 0 0-6-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.5 20a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="2"/></svg>'},
+  {t:'Fraud Shield',c:'Risk-scores every order with AVS/CVV, IP and device signals — flagging fraud before it becomes a loss.',ic:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'},
+  {t:'Multi-Gateway',c:'One integration covers Stripe, PayPal, Razorpay and Shopify Payments — no juggling dashboards.',ic:'<svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="6" r="3" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="3" stroke="currentColor" stroke-width="2"/><path d="M9 6h6a3 3 0 0 1 3 3v6M6 9v6a3 3 0 0 0 3 3h6" stroke="currentColor" stroke-width="2"/></svg>'},
+  {t:'Analytics',c:'Win rates, recovered revenue, reason-code breakdowns and gateway performance — all in real time.',ic:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'},
+  {t:'SMS Notifications',c:'Get a text the moment a high-value dispute lands — and another when Chargeback Dispute wins it for you.',ic:'<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="2" width="12" height="20" rx="3" stroke="currentColor" stroke-width="2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'},
+];
+
+/* ---------- PAGES ---------- */
+const pages = {
+
+home(){ return `
+<section class="hero">
+  <div class="hero-orbs" aria-hidden="true">
+    <span class="orb orb-a" data-depth="1.6"></span>
+    <span class="orb orb-b" data-depth="1.0"></span>
+    <span class="orb orb-c" data-depth="2.2"></span>
+    <span class="orb orb-ring" data-depth="0.6"></span>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="hero-badge"><span class="dot"></span>Now fighting disputes for <span class="count" data-to="2400" data-sep="1" data-suffix="+">0</span>&nbsp;Shopify stores</div>
+      <h1>Stop Losing Money to Chargebacks. <span class="accent">Chargeback Dispute Fights Back</span> — Automatically.</h1>
+      <p class="sub">Chargeback Dispute automatically detects disputes the moment they're filed, collects all order evidence, writes a professional AI rebuttal, and submits it to your payment processor — no manual work needed.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary btn-lg" data-nav="pricing">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M15.6 13.2L13 21l-2-7-7-2 14.5-5.5L15.6 13.2z" fill="#fff"/></svg>
+          Install on Shopify
+        </button>
+        <button class="btn btn-ghost-light btn-lg" data-nav="how">See how it works</button>
+      </div>
+      <div class="hero-meta">
+        <div class="m"><b><span class="count" data-to="82" data-suffix="%">0</span></b><span>Average win rate</span></div>
+        <div class="m"><b><span class="count" data-to="2.1" data-dec="1" data-prefix="$" data-suffix="M+">0</span></b><span>Revenue recovered</span></div>
+        <div class="m"><b><span class="count" data-to="60" data-prefix="&lt;" data-suffix="s">0</span></b><span>To respond, automatically</span></div>
+      </div>
+    </div>
+    ${heroMock()}
+  </div>
+</section>
+
+${proofBar()}
+
+<section class="section problem">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">The Problem</div>
+      <h2>Chargebacks are costing you more than just money</h2>
+      <p>Disputes are slow, technical, and brutally time-sensitive. Most merchants lose by default.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="card prob">
+        <div class="prob-viz viz-clock">
+          <div class="clock-ring"><div class="clock-face"><span class="clock-hand"></span><span class="clock-pivot"></span></div></div>
+        </div>
+        <h3>A 30-day deadline clock</h3>
+        <p>Every dispute requires gathering evidence within a strict 30-day deadline — miss it and the case closes against you automatically.</p>
+      </div>
+      <div class="card prob">
+        <div class="prob-viz viz-doc">
+          <div class="doc"><span class="doc-line"></span><span class="doc-line"></span><span class="doc-line short"></span><span class="doc-stamp">REJECTED</span></div>
+        </div>
+        <h3>You're right — but you lose anyway</h3>
+        <p>Most merchants lose not because they're wrong, but because of the wrong format, missing evidence, or a missed deadline.</p>
+      </div>
+      <div class="card prob">
+        <div class="prob-viz viz-coins">
+          <span class="coin c1">$</span><span class="coin c2">$</span><span class="coin c3">$</span>
+        </div>
+        <h3>You pay three times over</h3>
+        <p>Each lost chargeback costs you the sale, the product you shipped, and a $15–$100 dispute fee on top.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">How It Works</div>
+      <h2>Three steps. Zero manual work.</h2>
+      <p>From the moment a dispute is filed to the moment it's submitted — Chargeback Dispute handles all of it.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-track"></div>
+      <div class="flow-packet"></div>
+      <div class="flow-node n1">
+        <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="fn-step">Step 01</div>
+        <h4>Detect</h4>
+        <p>We monitor Stripe, PayPal, Razorpay &amp; Shopify Payments in real time and catch every dispute the second it's filed.</p>
+      </div>
+      <div class="flow-node n2">
+        <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h12l4 4v10H4V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 13h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="fn-step">Step 02</div>
+        <h4>Collect</h4>
+        <p>Order details, shipping proof, IP, AVS/CVV and customer history — all pulled automatically into one case file.</p>
+      </div>
+      <div class="flow-node n3">
+        <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 5 5.5.8-4 3.9 1 5.5L12 21l-5-2.9 1-5.5-4-3.9 5.5-.8L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <div class="fn-step">Step 03</div>
+        <h4>Respond</h4>
+        <p>Claude AI writes a tailored rebuttal and submits it to your processor before the deadline — formatted exactly how they want it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section features">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Features</div>
+      <h2>Everything you need to win disputes</h2>
+      <p>A complete chargeback defense system — from pre-dispute alerts to AI rebuttals.</p>
+    </div>
+    <div class="feat-grid">
+      ${FEATURES.map((f,i)=>`<div class="card feat-card" style="--i:${i}"><div class="icon-box">${f.ic}</div><h3>${f.t}</h3><p>${f.c}</p></div>`).join('')}
+    </div>
+  </div>
+</section>
+
+${pricingBlock(false)}
+
+${ctaBanner()}
+`;},
+
+how(){ return `
+<section class="page-hero">
+  <div class="wrap inner">
+    <div class="eyebrow">How It Works</div>
+    <h1>Detect. Collect. Respond.</h1>
+    <p>Chargeback Dispute runs the entire chargeback response — automatically, end to end, before every deadline.</p>
+  </div>
+</section>
+
+<section class="section how" style="background:var(--bg)">
+  <div class="wrap">
+    <div class="flow">
+      <div class="flow-track"></div>
+      <div class="flow-packet"></div>
+      <div class="flow-node n1">
+        <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="fn-step">Step 01</div>
+        <h4>Detect</h4>
+        <p>We monitor Stripe, PayPal, Razorpay &amp; Shopify Payments in real time and catch every dispute the second it's filed.</p>
+      </div>
+      <div class="flow-node n2">
+        <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h12l4 4v10H4V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 13h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div class="fn-step">Step 02</div>
+        <h4>Collect</h4>
+        <p>Order details, shipping proof, IP, AVS/CVV and customer history — pulled automatically into one evidence file.</p>
+      </div>
+      <div class="flow-node n3">
+        <div class="fn-ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 5 5.5.8-4 3.9 1 5.5L12 21l-5-2.9 1-5.5-4-3.9 5.5-.8L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+        <div class="fn-step">Step 03</div>
+        <h4>Respond</h4>
+        <p>Claude AI writes a tailored rebuttal and submits it to your processor before the deadline.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--surface)">
+  <div class="wrap">
+    <div class="feature-rows">
+      <div class="frow">
+        <div class="fr-copy">
+          <div class="icon-box" style="background:rgba(232,54,13,.1);color:var(--orange)"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>1 — Detect every dispute, instantly</h3>
+          <p>The moment a customer disputes a charge, Chargeback Dispute knows. No more discovering chargebacks days later when half the clock is already gone.</p>
+          <ul>
+            <li>${ic.check}Real-time webhooks across all four major gateways</li>
+            <li>${ic.check}Reason code captured and categorized automatically</li>
+            <li>${ic.check}Deadline countdown started the second it lands</li>
+          </ul>
+        </div>
+        <div class="fr-media detect-media">
+          <div class="radar"><span></span><span></span><span></span><div class="radar-core"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div></div>
+          <div class="mock-row" style="border:none;padding:0 0 14px"><div class="ord">#SH-10431<small>New dispute · Mastercard · Fraudulent</small></div><span class="pill pill-pending"><span class="dot"></span>Detected</span></div>
+          <div class="countdown-box">⏱ Deadline <b id="ds-countdown">29d 23:59:58</b> remaining</div>
+        </div>
+      </div>
+      <div class="frow rev">
+        <div class="fr-copy">
+          <div class="icon-box"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h12l4 4v10H4V5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 13h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <h3>2 — Collect the evidence that wins</h3>
+          <p>Processors reject disputes on technicalities. Chargeback Dispute assembles a complete, correctly-formatted evidence package every time.</p>
+          <ul>
+            <li>${ic.check}Order, fulfillment &amp; shipping proof with tracking</li>
+            <li>${ic.check}IP address, AVS &amp; CVV match results</li>
+            <li>${ic.check}Full customer order &amp; communication history</li>
+          </ul>
+        </div>
+        <div class="fr-media">
+          <div class="evi-list">
+            <div class="evi"><span class="evi-ck">${ic.check}</span><span>Order, fulfillment &amp; shipping proof with tracking</span></div>
+            <div class="evi"><span class="evi-ck">${ic.check}</span><span>IP address, AVS &amp; CVV match results</span></div>
+            <div class="evi"><span class="evi-ck">${ic.check}</span><span>Full customer order &amp; communication history</span></div>
+            <div class="evi"><span class="evi-ck">${ic.check}</span><span>Reason-code rebuttal template selected</span></div>
+          </div>
+          <div class="evi-foot">Evidence package <b>ready to submit</b></div>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fr-copy">
+          <div class="icon-box" style="background:rgba(0,196,140,.12);color:#03996e"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l2.5 5 5.5.8-4 3.9 1 5.5L12 21l-5 -2.9 1-5.5-4-3.9 5.5-.8L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></div>
+          <h3>3 — Respond with an AI-written rebuttal</h3>
+          <p>Claude AI drafts a persuasive, processor-ready rebuttal tailored to the exact reason code — then submits it automatically before the deadline.</p>
+          <ul>
+            <li>${ic.check}Tailored to the dispute's specific reason code</li>
+            <li>${ic.check}Formatted to each processor's requirements</li>
+            <li>${ic.check}Submitted automatically — or held for your review</li>
+          </ul>
+        </div>
+        <div class="fr-media">
+          <div class="ai-head"><span class="ai-dot"></span>Claude AI · drafting rebuttal #SH-10428</div>
+          <div class="ai-body" data-type="The cardholder received the order on March 4, confirmed by tracking #1Z992 with a delivery signature on file. AVS and CVV both matched at checkout, and the customer has 3 prior undisputed orders. We respectfully request this dispute be resolved in the merchant's favor."></div>
+          <div class="ai-foot"><span class="pill pill-won"><span class="dot"></span>Submitted automatically</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+${ctaBanner()}
+`;},
+
+features(){ return `
+<section class="page-hero">
+  <div class="wrap inner">
+    <div class="eyebrow">Features</div>
+    <h1>A complete chargeback defense system</h1>
+    <p>From pre-dispute alerts that stop chargebacks at the source to AI rebuttals that win the ones that slip through.</p>
+  </div>
+</section>
+
+<section class="section features">
+  <div class="wrap">
+    <div class="bento">
+
+      <div class="bento-cell c-dispute">
+        <div class="bc-head">
+          <div class="bc-ic" style="background:rgba(15,31,61,.07);color:var(--navy)"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 9h18M8 14h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+          <div><h3>Dispute Management</h3><p>Every chargeback in one inbox — auto-categorized, deadline-tracked, ready to fight with one click.</p></div>
+        </div>
+        <div class="feed">
+          <div class="feed-scan"></div>
+          <div class="feed-row"><span class="fr-id">#SH-10428 <em>· Visa · Not received</em></span><span class="pill pill-won"><span class="dot"></span>Won</span></div>
+          <div class="feed-row"><span class="fr-id">#SH-10431 <em>· MC · Fraudulent</em></span><span class="pill pill-pending"><span class="dot"></span>Pending</span></div>
+          <div class="feed-row"><span class="fr-id">#SH-10435 <em>· Amex · Duplicate</em></span><span class="pill pill-won"><span class="dot"></span>Won</span></div>
+          <div class="feed-row"><span class="fr-id">#SH-10440 <em>· Visa · Product</em></span><span class="pill pill-pending"><span class="dot"></span>Pending</span></div>
+        </div>
+      </div>
+
+      <div class="bento-cell c-pre">
+        <div class="bc-ic" style="background:rgba(245,158,11,.14);color:#b9770a"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-6 6c0 4-2 6-2 6h16s-2-2-2-6a6 6 0 0 0-6-6z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10.5 20a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="2"/></svg></div>
+        <div class="bell-wrap"><span class="bell-ring"></span></div>
+        <h3>Pre-Dispute Alerts</h3>
+        <p>Verifi &amp; Ethoca alerts let you resolve <b>before</b> a chargeback is ever filed.</p>
+      </div>
+
+      <div class="bento-cell c-fraud">
+        <div class="scan-shield">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span class="scan-line"></span>
+        </div>
+        <h3>Fraud Shield</h3>
+        <p>Risk-scores every order with AVS/CVV, IP &amp; device signals.</p>
+      </div>
+
+      <div class="bento-cell c-gateway">
+        <div class="orbit">
+          <div class="orbit-hub"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3z" fill="currentColor"/></svg></div>
+          <div class="orbit-ring or1"><span class="gw">S</span></div>
+          <div class="orbit-ring or2"><span class="gw">P</span></div>
+          <div class="orbit-ring or3"><span class="gw">R</span></div>
+        </div>
+        <div class="bc-foot">
+          <h3>Multi-Gateway</h3>
+          <p>One integration covers Stripe, PayPal, Razorpay &amp; Shopify Payments — no juggling dashboards.</p>
+        </div>
+      </div>
+
+      <div class="bento-cell c-analytics">
+        <div class="bars"><i style="--h:38%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:80%"></i><i style="--h:70%"></i><i style="--h:96%"></i></div>
+        <div class="bc-foot">
+          <h3>Analytics</h3>
+          <p>Win rates, recovered revenue &amp; reason-code breakdowns — all in real time.</p>
+        </div>
+      </div>
+
+      <div class="bento-cell c-sms">
+        <div class="phone">
+          <div class="phone-notch"></div>
+          <div class="sms-bubble b1">🛡 Dispute #SH-10431 detected</div>
+          <div class="sms-bubble b2">✅ Won — $129 recovered</div>
+        </div>
+        <div class="bc-foot">
+          <h3>SMS Notifications</h3>
+          <p>Get a text the moment a high-value dispute lands — and again when we win it.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--surface)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Why it works</div>
+      <h2>Built for the realities of disputes</h2>
+      <p>Every feature exists to fix a specific reason merchants lose chargebacks today.</p>
+    </div>
+    <div class="detail-strip">
+      <div class="card"><h4>⏱ Never miss a deadline</h4><p>Automated countdowns and auto-submission mean evidence is in before the 30-day window ever closes.</p></div>
+      <div class="card"><h4>📑 Always the right format</h4><p>Each processor wants evidence packaged differently. We match their exact spec, every single time.</p></div>
+      <div class="card"><h4>🔌 One install, every gateway</h4><p>Connect once and Chargeback Dispute covers Stripe, PayPal, Razorpay and Shopify Payments together.</p></div>
+    </div>
+  </div>
+</section>
+
+${ctaBanner()}
+`;},
+
+pricing(){ return `
+<section class="page-hero">
+  <div class="wrap inner">
+    <div class="eyebrow">Pricing</div>
+    <h1>Pricing that pays for itself</h1>
+    <p>Start free. Upgrade when Chargeback Dispute is already winning back more than it costs.</p>
+  </div>
+</section>
+
+${pricingBlock(true)}
+
+<section class="section" style="background:var(--surface)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Questions</div>
+      <h2>Common questions</h2>
+    </div>
+    <div class="detail-strip">
+      <div class="card"><h4>How does the free plan work?</h4><p>Up to 5 disputes a month with core dispute management and email alerts — no card required to start.</p></div>
+      <div class="card"><h4>What counts as a dispute?</h4><p>Any chargeback or inquiry filed against an order through a connected gateway in your billing month.</p></div>
+      <div class="card"><h4>Can I change plans anytime?</h4><p>Yes — upgrade, downgrade or cancel whenever you like. Changes apply from your next billing cycle.</p></div>
+    </div>
+  </div>
+</section>
+
+${ctaBanner()}
+`;},
+
+integrations(){
+  const cards = [
+    {n:'Shopify Payments',col:'#5E8E3E',i:'S',on:true,d:'Native, one-click connection — disputes sync the moment they\'re filed.',m:'OAuth · One-click install'},
+    {n:'Stripe',col:'#635BFF',i:'St',on:true,d:'Full dispute + evidence API access for automatic detection and submission.',m:'API key · Webhooks'},
+    {n:'PayPal',col:'#003087',i:'P',on:true,d:'Sync PayPal cases and respond to disputes without leaving Chargeback Dispute.',m:'OAuth · REST API'},
+    {n:'Razorpay',col:'#0C2451',i:'R',on:true,d:'Real-time dispute monitoring for Indian merchants on Razorpay.',m:'API key · Webhooks'},
+    {n:'Cashfree',col:'#6933FF',i:'Cf',on:false,d:'Cashfree dispute sync is in active development — join the waitlist.',m:'Coming soon'},
+    {n:'Avenues',col:'#1AA0E0',i:'Av',on:false,d:'CCAvenue gateway support is on the roadmap for this quarter.',m:'Coming soon'},
+  ];
+  return `
+<section class="page-hero">
+  <div class="wrap inner">
+    <div class="eyebrow">Integrations</div>
+    <h1>Connect once. Covered everywhere.</h1>
+    <p>Chargeback Dispute plugs into the payment gateways you already run — and we're adding more.</p>
+  </div>
+</section>
+
+<section class="section integrations" style="background:var(--bg)">
+  <div class="wrap">
+    <div class="intg-grid">
+      ${cards.map(c=>`
+        <div class="intg-card">
+          <div class="intg-top">
+            <div class="intg-logo" style="background:${c.col}">${c.i}</div>
+            ${c.on?'<span class="badge badge-on"><span class="dot"></span>Connected</span>':'<span class="badge badge-soon"><span class="dot"></span>Coming Soon</span>'}
+          </div>
+          <h3>${c.n}</h3>
+          <p>${c.d}</p>
+          <div class="intg-method"><svg viewBox="0 0 24 24" fill="none"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${c.m}</div>
+        </div>`).join('')}
+    </div>
+  </div>
+</section>
+
+${ctaBanner()}
+`;},
+
+privacy(){ return `
+<section class="page-hero legal-hero">
+  <div class="wrap inner">
+    <div class="eyebrow">Legal</div>
+    <h1>Privacy Policy</h1>
+    <p>How Chargeback Dispute collects, uses, and protects data when we fight chargebacks on your behalf.</p>
+  </div>
+</section>
+
+<section class="section legal-section">
+  <div class="wrap legal-wrap">
+    <aside class="legal-toc">
+      <div class="toc-label">On this page</div>
+      <a data-scroll="p-intro">Overview</a>
+      <a data-scroll="p-collect">Information we collect</a>
+      <a data-scroll="p-merchant">Merchant store data</a>
+      <a data-scroll="p-use">How we use information</a>
+      <a data-scroll="p-ai">AI &amp; automated rebuttals</a>
+      <a data-scroll="p-share">When we share data</a>
+      <a data-scroll="p-processors">Payment processors</a>
+      <a data-scroll="p-retention">Data retention</a>
+      <a data-scroll="p-security">Security</a>
+      <a data-scroll="p-rights">Your rights</a>
+      <a data-scroll="p-intl">International transfers</a>
+      <a data-scroll="p-changes">Changes &amp; contact</a>
+    </aside>
+
+    <article class="legal-body">
+      <p class="legal-updated">Last updated: June 6, 2026</p>
+
+      <h2 id="p-intro">Overview</h2>
+      <p>Chargeback Dispute, Inc. ("Chargeback Dispute," "we," "us," or "our") provides AI-powered chargeback and dispute management software for Shopify merchants. This Privacy Policy explains what information we collect when you install and use our app, how we use it to detect and respond to payment disputes on your behalf, and the choices you have. It applies to our website, dashboard, and connected integrations (collectively, the "Service").</p>
+      <p>Because our Service operates on behalf of merchants, we act as a <strong>data processor</strong> for the order and customer information we handle to fight a dispute, and as a <strong>data controller</strong> for the account information you give us directly. Where you are the merchant, you remain the controller of your customers' personal data.</p>
+
+      <h2 id="p-collect">Information we collect</h2>
+      <p>We collect the following categories of information:</p>
+      <ul class="legal-list">
+        <li><strong>Account information</strong> — your name, business name, email address, phone number (for SMS notifications), and billing details when you create an account or subscribe to a plan.</li>
+        <li><strong>Store &amp; transaction data</strong> — order details, fulfillment and shipping records with tracking, product information, and order amounts pulled from your connected store and gateways.</li>
+        <li><strong>Dispute evidence</strong> — information needed to respond to a chargeback, including IP address at checkout, AVS and CVV match results, device signals, and a customer's prior order and communication history.</li>
+        <li><strong>Usage data</strong> — log data, dashboard activity, and diagnostic information about how the Service is used.</li>
+        <li><strong>Cookies</strong> — essential cookies that keep you signed in and remember preferences. We do not sell data collected through cookies.</li>
+      </ul>
+
+      <h2 id="p-merchant">Merchant store &amp; customer data</h2>
+      <p>To detect disputes and assemble evidence, we access data from the platforms you connect — including Shopify Payments, Stripe, PayPal, and Razorpay. This may include your customers' names, email and billing addresses, purchase history, and transaction metadata. We only access the data necessary to monitor for disputes, build a complete evidence package, and submit a rebuttal. We do not use your customers' personal data for our own marketing.</p>
+
+      <h2 id="p-use">How we use information</h2>
+      <ul class="legal-list">
+        <li>Monitor your connected gateways in real time and detect chargebacks and inquiries the moment they are filed.</li>
+        <li>Automatically collect order, shipping, and verification evidence into a single case file.</li>
+        <li>Generate a tailored, processor-ready rebuttal and submit it before the deadline.</li>
+        <li>Send you email and SMS notifications about high-value disputes, outcomes, and SLA warnings.</li>
+        <li>Provide analytics on win rates, recovered revenue, and reason-code performance.</li>
+        <li>Operate, secure, support, and improve the Service, and comply with legal obligations.</li>
+      </ul>
+
+      <h2 id="p-ai">AI &amp; automated rebuttals</h2>
+      <p>Chargeback Dispute uses artificial intelligence, including Claude by Anthropic, to draft rebuttal narratives tailored to a dispute's reason code. Evidence and order context are processed by these models solely to generate your rebuttal. We do not permit your data to be used to train third-party foundation models. You can choose to review and approve rebuttals before submission, or allow automatic submission, in your account settings.</p>
+
+      <h2 id="p-share">When we share data</h2>
+      <p>We do not sell your personal information. We share data only as needed to provide the Service:</p>
+      <ul class="legal-list">
+        <li><strong>Payment processors and networks</strong> — to submit dispute responses and evidence on your behalf.</li>
+        <li><strong>Service providers</strong> — infrastructure, AI, analytics, SMS, and email vendors bound by confidentiality and data-processing agreements.</li>
+        <li><strong>Legal &amp; safety</strong> — when required by law, to enforce our terms, or to protect rights and security.</li>
+        <li><strong>Business transfers</strong> — in connection with a merger, acquisition, or sale of assets, subject to this Policy.</li>
+      </ul>
+
+      <h2 id="p-processors">Payment processors &amp; integrations</h2>
+      <p>When you connect a gateway, you authorize Chargeback Dispute to access dispute and order data through that provider's API. Your use of each processor (Shopify Payments, Stripe, PayPal, Razorpay, and others we add) is also governed by that provider's own privacy policy. Revoking a connection in your dashboard stops further data access from that integration.</p>
+
+      <h2 id="p-retention">Data retention</h2>
+      <p>We retain dispute records and evidence for as long as your account is active and as needed to defend chargebacks, meet financial and legal recordkeeping requirements, and resolve disputes. When data is no longer needed, we delete or anonymize it. You may request deletion of your account data as described below, subject to obligations that require us to retain certain records.</p>
+
+      <h2 id="p-security">Security</h2>
+      <p>We protect data with encryption in transit and at rest, access controls, network monitoring, and least-privilege practices. Access to merchant and customer data is limited to personnel and systems that need it to operate the Service. No method of transmission or storage is completely secure, but we work continuously to safeguard your information and will notify affected parties of a breach as required by law.</p>
+
+      <h2 id="p-rights">Your rights &amp; choices</h2>
+      <p>Depending on your location, you may have the right to access, correct, export, or delete personal data, object to or restrict certain processing, and withdraw consent. Merchants can manage notification preferences and disconnect integrations at any time in the dashboard. To exercise rights over data we process on behalf of a merchant, please contact that merchant; we will assist them in responding. You may unsubscribe from marketing emails at any time, and reply STOP to opt out of SMS.</p>
+
+      <h2 id="p-intl">International data transfers</h2>
+      <p>We may process and store information in countries other than where you are located, including the United States and India. Where required, we rely on appropriate safeguards such as standard contractual clauses to protect data transferred across borders.</p>
+
+      <h2 id="p-changes">Changes &amp; contact</h2>
+      <p>We may update this Privacy Policy from time to time. Material changes will be posted here with an updated effective date, and where appropriate we will notify you. Your continued use of the Service after changes take effect constitutes acceptance.</p>
+      <p>Questions about this Policy or your data? Contact our privacy team at <a class="legal-link" href="mailto:privacy@chargebackdispute.com">privacy@chargebackdispute.com</a>.</p>
+
+      <div class="legal-cta">
+        <div>
+          <h3>Ready to stop losing chargebacks?</h3>
+          <p>Install Chargeback Dispute and let AI fight back — automatically, before every deadline.</p>
+        </div>
+        <button class="btn btn-primary btn-lg" data-nav="pricing">Install on Shopify</button>
+      </div>
+    </article>
+  </div>
+</section>
+`;},
+
+about(){ return `
+<section class="page-hero">
+  <div class="wrap inner">
+    <div class="eyebrow">About</div>
+    <h1>Built by operators who live and breathe Shopify</h1>
+    <p>Chargeback Dispute is a product of Turnaround Commerce — the Shopify Plus agency that has launched thousands of stores and seen, first-hand, how much revenue merchants lose to chargebacks.</p>
+  </div>
+</section>
+
+<section class="section" style="background:var(--bg)">
+  <div class="wrap">
+    <div class="about-intro">
+      <div class="about-story">
+        <div class="eyebrow" style="justify-content:flex-start">Our story</div>
+        <h2>A product born inside an agency</h2>
+        <p>Turnaround Commerce builds and migrates high-performance stores on Shopify and Shopify Plus for brands across the United States, North America, and beyond. Across hundreds of enterprise migrations, one problem kept surfacing on every merchant's books: chargebacks quietly draining revenue they had already earned.</p>
+        <p>Merchants were losing disputes they should have won — not because they were wrong, but because evidence was scattered, deadlines were missed, and responses were formatted incorrectly. So the team built the tool they wished every client had: an AI that detects disputes, gathers the evidence, and fights back automatically.</p>
+        <p>That tool became <strong>Chargeback Dispute</strong> — purpose-built for the Shopify ecosystem we know better than anyone.</p>
+      </div>
+      <div class="parent-card">
+        <div class="pc-badge">A product of</div>
+        <div class="pc-logo">Turnaround<span>Commerce</span></div>
+        <p>Enterprise Shopify migrations &amp; scalable store development. Founder-led, conversion-driven, and deeply embedded in the Shopify Plus ecosystem.</p>
+        <a class="legal-link" href="https://turnaroundcommerce.com" target="_blank" rel="noopener">turnaroundcommerce.com →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--surface)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">By the numbers</div>
+      <h2>The track record behind the product</h2>
+      <p>Chargeback Dispute is backed by an agency with deep, proven roots in commerce.</p>
+    </div>
+    <div class="stat-band">
+      <div class="stat-cell"><b class="count" data-to="5100" data-sep="1" data-suffix="+">0</b><span>Shopify sites launched</span></div>
+      <div class="stat-cell"><b class="count" data-to="150" data-suffix="+">0</b><span>Successful migrations</span></div>
+      <div class="stat-cell"><b><span class="count" data-to="50" data-prefix="$" data-suffix="M+">0</span></b><span>GMV across our portfolio</span></div>
+      <div class="stat-cell"><b class="count" data-to="100" data-suffix="+">0</b><span>Team members globally</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--bg)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">What we believe</div>
+      <h2>The principles behind every dispute we fight</h2>
+    </div>
+    <div class="detail-strip">
+      <div class="card"><h4>🛡 Merchants earned that revenue</h4><p>A chargeback shouldn't mean automatic loss. We fight for every dollar you legitimately earned and shipped.</p></div>
+      <div class="card"><h4>⚙️ Automation over busywork</h4><p>Gathering evidence and formatting rebuttals is machine work. Your team should be growing the business, not chasing deadlines.</p></div>
+      <div class="card"><h4>🤝 Founder-led, merchant-obsessed</h4><p>The same hands-on, conversion-driven approach that defines Turnaround Commerce powers every decision we make here.</p></div>
+    </div>
+  </div>
+</section>
+
+${ctaBanner()}
+`;},
+
+careers(){
+  const roles = [
+    {t:'Senior Full-Stack Engineer',team:'Engineering',loc:'Remote · Global',type:'Full-time'},
+    {t:'AI / ML Engineer',team:'Engineering',loc:'Remote · Global',type:'Full-time'},
+    {t:'Shopify App Developer',team:'Engineering',loc:'Remote · India',type:'Full-time'},
+    {t:'Product Designer',team:'Design',loc:'Remote · Global',type:'Full-time'},
+    {t:'Merchant Success Manager',team:'Customer',loc:'Remote · North America',type:'Full-time'},
+    {t:'Growth Marketer',team:'Marketing',loc:'Remote · Global',type:'Full-time'},
+  ];
+  return `
+<section class="page-hero">
+  <div class="wrap inner">
+    <div class="eyebrow">Careers</div>
+    <h1>Help merchants keep what they earn</h1>
+    <p>Join the team building Chargeback Dispute — a product of Turnaround Commerce. We're a founder-led, globally distributed crew obsessed with the Shopify ecosystem.</p>
+  </div>
+</section>
+
+<section class="section" style="background:var(--bg)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Life here</div>
+      <h2>Defined by ambition. Driven by love.</h2>
+      <p>We carry the same values that built Turnaround Commerce into a leading Shopify Plus partner — now applied to a product that protects merchant revenue.</p>
+    </div>
+    <div class="detail-strip">
+      <div class="card"><h4>🌍 Remote-first, global team</h4><p>100+ people across time zones. Work where you do your best thinking — outcomes matter, not hours at a desk.</p></div>
+      <div class="card"><h4>🚀 Real ownership</h4><p>Small teams, big mandates. You'll ship work that thousands of merchants feel from week one.</p></div>
+      <div class="card"><h4>📈 Grow with us</h4><p>Learning budgets, mentorship from seasoned commerce operators, and a clear path to level up.</p></div>
+      <div class="card"><h4>💚 People-first culture</h4><p>Generous time off, flexible schedules, and a team that genuinely has each other's backs.</p></div>
+      <div class="card"><h4>🛠 Modern stack</h4><p>Work with AI, Shopify APIs, and a product that's pushing what automated dispute defense can do.</p></div>
+      <div class="card"><h4>🏆 Backed by a proven agency</h4><p>The stability of an established Shopify Plus partner with the energy of an early-stage product team.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:var(--surface)">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Open roles</div>
+      <h2>Find your seat</h2>
+      <p>Don't see a perfect fit? We're always glad to meet great people — reach out anyway.</p>
+    </div>
+    <div class="roles">
+      ${roles.map(r=>`
+        <div class="role-row">
+          <div class="role-main">
+            <h3>${r.t}</h3>
+            <span class="role-team">${r.team}</span>
+          </div>
+          <div class="role-meta">
+            <span class="role-pill"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="2"/></svg>${r.loc}</span>
+            <span class="role-pill type">${r.type}</span>
+            <button class="btn btn-ghost role-apply" data-scroll="careers-cta">Apply</button>
+          </div>
+        </div>`).join('')}
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="wrap cta-inner" id="careers-cta">
+    <h2>Want to build with us?</h2>
+    <p>Send your résumé and a note about what you'd love to work on. We read every application.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary btn-lg" href="mailto:careers@chargebackdispute.com">Email careers@chargebackdispute.com</a>
+    </div>
+  </div>
+</section>
+`;},
+
+terms(){ return `
+<section class="page-hero legal-hero">
+  <div class="wrap inner">
+    <div class="eyebrow">Legal</div>
+    <h1>Terms of Service</h1>
+    <p>The agreement governing your use of Chargeback Dispute, a product of Turnaround Commerce.</p>
+  </div>
+</section>
+
+<section class="section legal-section">
+  <div class="wrap legal-wrap">
+    <aside class="legal-toc">
+      <div class="toc-label">On this page</div>
+      <a data-scroll="t-accept">Acceptance</a>
+      <a data-scroll="t-service">The Service</a>
+      <a data-scroll="t-accounts">Accounts</a>
+      <a data-scroll="t-billing">Plans &amp; billing</a>
+      <a data-scroll="t-use">Acceptable use</a>
+      <a data-scroll="t-merchant">Merchant responsibilities</a>
+      <a data-scroll="t-gateways">Third-party gateways</a>
+      <a data-scroll="t-ip">Intellectual property</a>
+      <a data-scroll="t-disclaim">Disclaimers</a>
+      <a data-scroll="t-liability">Limitation of liability</a>
+      <a data-scroll="t-term">Termination</a>
+      <a data-scroll="t-law">Governing law &amp; contact</a>
+    </aside>
+
+    <article class="legal-body">
+      <p class="legal-updated">Last updated: June 6, 2026</p>
+
+      <h2 id="t-accept">1. Acceptance of terms</h2>
+      <p>These Terms of Service ("Terms") govern your access to and use of Chargeback Dispute (the "Service"), operated by Chargeback Dispute, a product of Turnaround Commerce (operated by Navoris Consulting Pvt Ltd). By installing the app, creating an account, or using the Service, you agree to be bound by these Terms. If you are using the Service on behalf of a business, you represent that you are authorized to bind that business.</p>
+
+      <h2 id="t-service">2. The Service</h2>
+      <p>Chargeback Dispute provides AI-assisted chargeback and dispute management for Shopify merchants. The Service monitors connected payment gateways, assembles dispute evidence, generates rebuttals, and submits responses on your behalf. We continuously improve the Service and may add, change, or remove features over time.</p>
+
+      <h2 id="t-accounts">3. Accounts</h2>
+      <p>You are responsible for maintaining the confidentiality of your account credentials and for all activity under your account. You agree to provide accurate information and to keep it up to date. Notify us promptly of any unauthorized use of your account.</p>
+
+      <h2 id="t-billing">4. Plans &amp; billing</h2>
+      <ul class="legal-list">
+        <li>Paid plans are billed in advance on a recurring basis (monthly unless otherwise stated). Dispute limits apply per plan as described on our pricing page.</li>
+        <li>Fees are non-refundable except where required by law. You can upgrade, downgrade, or cancel at any time; changes take effect on your next billing cycle.</li>
+        <li>We may change pricing with reasonable notice. Continued use after a price change constitutes acceptance.</li>
+      </ul>
+
+      <h2 id="t-use">5. Acceptable use</h2>
+      <p>You agree not to misuse the Service, including by submitting false or fraudulent evidence, attempting to defeat fraud or security controls, reverse-engineering the Service, or using it to violate any law, card-network rule, or third-party right. We may suspend accounts that abuse the Service.</p>
+
+      <h2 id="t-merchant">6. Merchant responsibilities</h2>
+      <p>You are responsible for the accuracy and legality of the order, customer, and evidence data you connect or provide. You retain ownership of your data and grant us a limited license to process it to deliver the Service. You are responsible for ensuring you have the rights and consents necessary to share customer data with us for dispute resolution.</p>
+
+      <h2 id="t-gateways">7. Third-party gateways &amp; services</h2>
+      <p>The Service connects to third-party platforms including Shopify Payments, Stripe, PayPal, and Razorpay. Your use of those platforms is governed by their own terms. We are not responsible for the availability, decisions, or outcomes of any payment processor or card network, including whether a given dispute is won or lost.</p>
+
+      <h2 id="t-ip">8. Intellectual property</h2>
+      <p>The Service, including all software, models, designs, and content (excluding your data), is owned by Chargeback Dispute and Turnaround Commerce and protected by intellectual property laws. These Terms grant you a limited, non-exclusive, non-transferable right to use the Service; no other rights are granted.</p>
+
+      <h2 id="t-disclaim">9. Disclaimers</h2>
+      <p>The Service is provided "as is" and "as available." While we work hard to win disputes, <strong>we do not guarantee any particular outcome, win rate, or recovered amount.</strong> Dispute decisions are made solely by payment processors and card networks. To the fullest extent permitted by law, we disclaim all warranties, express or implied.</p>
+
+      <h2 id="t-liability">10. Limitation of liability</h2>
+      <p>To the maximum extent permitted by law, Chargeback Dispute, Turnaround Commerce, and their affiliates will not be liable for any indirect, incidental, special, or consequential damages, or for lost profits, revenue, or chargeback amounts. Our total liability for any claim arising out of the Service will not exceed the fees you paid us in the twelve months before the claim.</p>
+
+      <h2 id="t-term">11. Termination</h2>
+      <p>You may stop using and uninstall the Service at any time. We may suspend or terminate access if you breach these Terms or to comply with law. Upon termination, your right to use the Service ends; sections that by their nature should survive (including IP, disclaimers, and liability) will survive.</p>
+
+      <h2 id="t-law">12. Governing law &amp; contact</h2>
+      <p>These Terms are governed by the laws of the jurisdiction in which the operating entity is established, without regard to conflict-of-laws principles. We may update these Terms from time to time; material changes will be posted here with a new effective date.</p>
+      <p>Questions about these Terms? Contact us at <a class="legal-link" href="mailto:legal@chargebackdispute.com">legal@chargebackdispute.com</a>.</p>
+
+      <div class="legal-cta">
+        <div>
+          <h3>Ready to fight back?</h3>
+          <p>Install Chargeback Dispute and let AI defend every dispute — automatically.</p>
+        </div>
+        <button class="btn btn-primary btn-lg" data-nav="pricing">Install on Shopify</button>
+      </div>
+    </article>
+  </div>
+</section>
+`;}
+};
+
+/* pricing block (shared by home + pricing page) */
+function pricingBlock(bare){
+  const head = bare ? '' : `
+    <div class="section-head">
+      <div class="eyebrow">Pricing</div>
+      <h2>Start free. Scale as you grow.</h2>
+      <p>No setup fees. Cancel anytime. Chargeback Dispute typically recovers more than it costs in the first month.</p>
+    </div>`;
+  return `
+<section class="section pricing"${bare?' style="background:var(--bg)"':''}>
+  <div class="wrap">
+    ${head}
+    <div class="price-grid">
+      <div class="price-card">
+        <h3>Free</h3>
+        <div class="price">$<span class="count" data-to="0">0</span><span>/mo</span></div>
+        <p class="pdesc">For new stores testing the waters on dispute defense.</p>
+        <ul>
+          <li>${ic.check}Up to 5 disputes / month</li>
+          <li>${ic.check}Core dispute management</li>
+          <li>${ic.check}Email alerts</li>
+          <li>${ic.check}Single gateway</li>
+        </ul>
+        <button class="btn btn-ghost" data-nav="pricing">Start free</button>
+      </div>
+      <div class="price-card feat">
+        <span class="price-tag">Most popular</span>
+        <h3>Growth</h3>
+        <div class="price">$<span class="count" data-to="49">0</span><span>/mo</span></div>
+        <p class="pdesc">For growing stores that want disputes handled end to end.</p>
+        <ul>
+          <li>${ic.check}Up to 50 disputes / month</li>
+          <li>${ic.check}Verifi / Ethoca pre-dispute alerts</li>
+          <li>${ic.check}Full analytics dashboard</li>
+          <li>${ic.check}SMS notifications</li>
+          <li>${ic.check}All gateway integrations</li>
+        </ul>
+        <button class="btn btn-primary" data-nav="pricing">Install on Shopify</button>
+      </div>
+      <div class="price-card">
+        <h3>Pro</h3>
+        <div class="price">$<span class="count" data-to="149">0</span><span>/mo</span></div>
+        <p class="pdesc">For high-volume merchants who can't afford to lose.</p>
+        <ul>
+          <li>${ic.check}Unlimited disputes</li>
+          <li>${ic.check}Priority support</li>
+          <li>${ic.check}Expert escalation</li>
+          <li>${ic.check}Fraud Shield</li>
+          <li>${ic.check}All integrations</li>
+        </ul>
+        <button class="btn btn-ghost" data-nav="pricing">Talk to sales</button>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+/* ---------- ROUTER ---------- */
+const routeTitles = {
+  home:'Chargeback Dispute — AI Chargeback Management for Shopify',
+  how:'How It Works — Chargeback Dispute',
+  features:'Features — Chargeback Dispute',
+  pricing:'Pricing — Chargeback Dispute',
+  integrations:'Integrations — Chargeback Dispute',
+  privacy:'Privacy Policy — Chargeback Dispute',
+  about:'About — Chargeback Dispute',
+  careers:'Careers — Chargeback Dispute',
+  terms:'Terms of Service — Chargeback Dispute',
+};
+function render(route){
+  if(!pages[route]) route='home';
+  const app = document.getElementById('app');
+  app.innerHTML = pages[route]();
+  document.title = routeTitles[route] || routeTitles.home;
+  document.querySelectorAll('[data-nav]').forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('data-nav')===route && a.closest('.nav-links,.mobile-menu'));
+  });
+  window.scrollTo({top:0,behavior:'auto'});
+  if(!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+    app.classList.remove('swap'); void app.offsetWidth; app.classList.add('swap');
+  }
+}
+function go(route){
+  if(location.hash !== '#/'+route){ location.hash = '#/'+route; }
+  else { render(route); }
+}
+function currentRoute(){ return (location.hash.replace('#/','')||'home'); }
+
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-nav]');
+  if(t){ e.preventDefault(); go(t.getAttribute('data-nav')); closeMenu(); return; }
+  const s = e.target.closest('[data-scroll]');
+  if(s){ e.preventDefault(); const tgt=document.getElementById(s.getAttribute('data-scroll'));
+    if(tgt){ const y=tgt.getBoundingClientRect().top+window.scrollY-90; window.scrollTo({top:y, behavior:'smooth'}); } }
+});
+window.addEventListener('hashchange', ()=>render(currentRoute()));
+
+/* mobile menu */
+const ham = document.getElementById('hamburger');
+const menu = document.getElementById('mobileMenu');
+function closeMenu(){ ham.classList.remove('open'); menu.classList.remove('open'); }
+ham.addEventListener('click', ()=>{ ham.classList.toggle('open'); menu.classList.toggle('open'); });
+
+/* init */
+render(currentRoute());
+
+const reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---- scroll reveal ---- */
+const revealIO = new IntersectionObserver((ents)=>{
+  ents.forEach(e=>{ if(e.isIntersecting){ const el=e.target; el.classList.add('in'); revealIO.unobserve(el); setTimeout(()=>{ el.style.transitionDelay=''; }, 950); } });
+}, {threshold:.12, rootMargin:'0px 0px -7% 0px'});
+function tagReveal(sel, cls){
+  document.querySelectorAll(sel).forEach(el=>{
+    if(el.__rev) return; el.__rev = true;
+    el.classList.add(cls);
+    revealIO.observe(el);
+  });
+}
+function bindReveal(){
+  if(reduce) return;
+  tagReveal('#app .section-head, #app .problem-grid>*, #app .feat-grid>*, #app .price-grid>*, #app .intg-grid>*, #app .detail-strip>*, #app .flow-node', 'reveal');
+  tagReveal('#app .bento-cell', 'reveal-scale');
+  tagReveal('#app .frow .fr-copy', 'reveal-l');
+  tagReveal('#app .frow .fr-media', 'reveal-r');
+  document.querySelectorAll('#app .problem-grid, #app .feat-grid, #app .price-grid, #app .intg-grid, #app .detail-strip, #app .flow, #app .bento').forEach(grp=>{
+    [...grp.children].forEach((c,i)=>{ if(c.__rev) c.style.transitionDelay = (i*80)+'ms'; });
+  });
+}
+
+/* ---- count-up numbers ---- */
+function countUp(el){
+  const to=parseFloat(el.dataset.to), dec=+(el.dataset.dec||0), dur=+(el.dataset.dur||1400);
+  const pre=el.dataset.prefix||'', suf=el.dataset.suffix||'', sep=el.dataset.sep==='1';
+  const fmt=(v)=>{ let s=v.toFixed(dec); if(sep){ const p=s.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); s=p.join('.'); } return pre+s+suf; };
+  if(reduce){ el.innerHTML=fmt(to); return; }
+  const start=performance.now();
+  (function frame(t){ let p=Math.min(1,((t||performance.now())-start)/dur); const e=1-Math.pow(1-p,3); el.innerHTML=fmt(to*e); if(p<1) requestAnimationFrame(frame); else el.innerHTML=fmt(to); })(start);
+  setTimeout(()=>{ el.innerHTML=fmt(to); }, dur+260);   // guarantee final value even if rAF is throttled
+}
+function bindCounts(){
+  document.querySelectorAll('#app .count').forEach(el=>{
+    if(el.__a) return; el.__a=true;
+    whenVisible(el, ()=>countUp(el));
+  });
+}
+
+/* ---- magnetic primary buttons ---- */
+function bindMagnetic(){
+  if(reduce) return;
+  document.querySelectorAll('#app .btn-primary, #app .btn-lg').forEach(b=>{
+    if(b.__mag) return; b.__mag=true;
+    b.addEventListener('mousemove', e=>{
+      const r=b.getBoundingClientRect();
+      const x=(e.clientX-r.left-r.width/2)/r.width;
+      const y=(e.clientY-r.top-r.height/2)/r.height;
+      b.style.transform=`translate(${x*9}px, ${y*9-3}px)`;
+    });
+    b.addEventListener('mouseleave', ()=>{ b.style.transform=''; });
+  });
+}
+
+/* ---- hero mouse parallax ---- */
+function bindHeroParallax(){
+  if(reduce) return;
+  const hero=document.querySelector('#app .hero');
+  if(!hero || hero.__px) return; hero.__px=true;
+  const orbs=[...hero.querySelectorAll('[data-depth]')];
+  hero.addEventListener('mousemove', e=>{
+    const r=hero.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    orbs.forEach(o=>{ const d=+o.dataset.depth; o.style.transform=`translate(${x*d*42}px, ${y*d*42}px)`; });
+  });
+  hero.addEventListener('mouseleave', ()=> orbs.forEach(o=> o.style.transform=''));
+}
+
+/* ---- run a callback once an element is (or scrolls) into view ---- */
+function whenVisible(el, cb){
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  const r = el.getBoundingClientRect();
+  if(r.top < vh*0.88 && r.bottom > 0){ cb(); return; }      // already on-screen → run now
+  const io = new IntersectionObserver((es)=>{ es.forEach(e=>{ if(e.isIntersecting){ cb(); io.disconnect(); } }); }, {threshold:.22});
+  io.observe(el);
+}
+
+/* ---- How It Works micro-animations ---- */
+function bindHow(){
+  /* live deadline countdown */
+  const cd = document.getElementById('ds-countdown');
+  if(cd && !cd.__a){ cd.__a = true;
+    let total = 29*86400 + 23*3600 + 59*60 + 58;
+    const fmt = ()=>{ let r=total; const d=Math.floor(r/86400); r%=86400; const h=Math.floor(r/3600); r%=3600; const m=Math.floor(r/60); const s=r%60;
+      cd.textContent = d+'d '+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'); };
+    fmt();
+    if(!reduce){ const run = ()=>{ if(cd.__t) clearInterval(cd.__t); cd.__t = setInterval(()=>{ if(total>0){ total--; fmt(); } }, 1000); };
+      whenVisible(cd, run); }
+  }
+  /* self-checking evidence list */
+  document.querySelectorAll('.evi-list').forEach(list=>{
+    if(list.__a) return; list.__a = true;
+    const items = [...list.querySelectorAll('.evi')];
+    if(reduce){ items.forEach(i=>i.classList.add('checked')); return; }
+    whenVisible(list, ()=>{ items.forEach((it,i)=> setTimeout(()=>it.classList.add('checked'), 300 + i*480)); });
+  });
+  /* typing rebuttal */
+  document.querySelectorAll('[data-type]').forEach(el=>{
+    if(el.__a) return; el.__a = true;
+    const txt = el.getAttribute('data-type');
+    if(reduce){ el.textContent = txt; return; }
+    whenVisible(el, ()=>{ el.textContent=''; el.classList.add('typing'); let i=0;
+      (function step(){ if(i<=txt.length){ el.textContent = txt.slice(0,i); i++; setTimeout(step, 16); } else { el.classList.remove('typing'); } })();
+    });
+  });
+}
+
+/* ---- 3D parallax tilt ---- */
+function bindTilt(){
+  if(reduce) return;
+  document.querySelectorAll('.hero-mock-wrap .tilt-stage').forEach(st=>{
+    const wrap = st.closest('.hero-mock-wrap');
+    if(wrap.__tilt) return; wrap.__tilt = true;
+    wrap.addEventListener('mousemove', e=>{
+      const r = wrap.getBoundingClientRect();
+      const px = (e.clientX - r.left)/r.width - .5;
+      const py = (e.clientY - r.top)/r.height - .5;
+      st.style.transform = `rotateY(${-9 + px*12}deg) rotateX(${4 - py*10}deg)`;
+    });
+    wrap.addEventListener('mouseleave', ()=>{ st.style.transform = ''; });
+  });
+  document.querySelectorAll('.card, .price-card, .intg-card, .fr-media').forEach(el=>{
+    if(el.__tilt) return; el.__tilt = true;
+    el.addEventListener('mousemove', e=>{
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left)/r.width - .5;
+      const py = (e.clientY - r.top)/r.height - .5;
+      el.style.transition = 'transform .1s ease-out, box-shadow .28s ease';
+      el.style.transform = `perspective(820px) rotateY(${px*5}deg) rotateX(${-py*5}deg) translateY(-6px)`;
+    });
+    el.addEventListener('mouseleave', ()=>{ el.style.transition = ''; el.style.transform = ''; });
+  });
+}
+
+function enhance(){ bindReveal(); bindCounts(); bindHow(); bindTilt(); bindMagnetic(); bindHeroParallax(); setTimeout(safetyReveal, 700); }
+
+/* safety net: reveal anything in view even if IntersectionObserver misfires */
+function safetyReveal(){
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  document.querySelectorAll('#app .reveal, #app .reveal-l, #app .reveal-r, #app .reveal-scale').forEach(el=>{
+    const r = el.getBoundingClientRect();
+    if(r.top < vh*0.96 && r.bottom > 0){ el.classList.add('in'); el.style.transitionDelay=''; }
+  });
+}
+addEventListener('scroll', safetyReveal, {passive:true});
+addEventListener('load', ()=> setTimeout(safetyReveal, 120));
+
+enhance();
+new MutationObserver(enhance).observe(document.getElementById('app'), {childList:true, subtree:true});
+
+/* scroll progress bar */
+const _sb=document.getElementById('scrollbar');
+addEventListener('scroll', ()=>{
+  const h=document.documentElement;
+  const max=h.scrollHeight-h.clientHeight;
+  _sb.style.transform='scaleX('+(max>0?(h.scrollTop/max):0)+')';
+}, {passive:true});
+
+</script>
+</body>
+</html>
